@@ -1,0 +1,17 @@
+import "tiers.EP"
+
+make table "members"
+delete from "members"
+save into "members" with name as "alice", tier as "gold"
+save into "members" with name as "bob", tier as "silver"
+save into "members" with name as "carol", tier as "gold"
+
+show "── Member roster ──"
+set revenue as 0
+for each m in records in "members"
+    set fee by tier_fee with (field "tier" from m)
+    show (field "name" from m) plus " [" plus (field "tier" from m) plus "] pays " plus fee
+    update revenue as revenue plus fee
+!
+show "Gold members: " plus count records in "members" where tier is "gold"
+show "Monthly revenue: " plus revenue

@@ -1,0 +1,10 @@
+describe tier_fee as "Monthly fee for a membership tier"
+to tier_fee taking tier
+    if tier is "gold" then
+        return 30
+    !
+    if tier is "silver" then
+        return 15
+    !
+    return 5
+!
