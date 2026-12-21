@@ -1,0 +1,18 @@
+# schema.EPDB — bakery stock database (products + sales), reset and seeded
+
+describe schema as "Bakery database: a products table (name, price, stock) and a sales table (product, qty, amount, at). Running it resets and seeds the store"
+
+describe products_table as "Products on sale: name, unit price in rupees, units in stock"
+make table "products"
+describe sales_table as "Every sale: product name, quantity, amount charged, timestamp"
+make table "sales"
+
+delete from "products"
+delete from "sales"
+
+save into "products" with name as "bread", price as 40, stock as 20
+save into "products" with name as "croissant", price as 65, stock as 8
+save into "products" with name as "muffin", price as 50, stock as 3
+save into "products" with name as "cake slice", price as 120, stock as 0
+
+show "seeded " plus (count records in "products") plus " products"

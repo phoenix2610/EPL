@@ -1,0 +1,5 @@
+set out as ""
+for i from 1 to 20000
+    update out as "item" plus i
+!
+show out

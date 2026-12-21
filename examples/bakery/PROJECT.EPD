@@ -1,0 +1,56 @@
+EPD-WORKSPACE 1.0 — .
+generated: 2026-10-13 12:56:05
+modules: 6   activities: 5   data: 1   views: 0   lines: 182
+═════════════════════════════════════════════
+Read this map to locate a module, then open that module's own .EPD,
+then only that module's source. Line ranges below point into source.
+═════════════════════════════════════════════
+
+▸ client.EP   (12 lines)
+    "Sends a few JSON requests to the running bakery server and shows the replies"
+
+▸ dashboard.EPF   (42 lines)
+    "Owner dashboard: stock levels, revenue, and recent sales read live from the .EPDB store"
+
+▸ day.EP   (23 lines)
+    [data    ] orders                 7           list  "Runs a scripted day of sales against shop.EP and prints a summary, including two sales that must be refused"
+
+▸ schema.EPDB   (18 lines)
+    "Bakery database: a products table (name, price, stock) and a sales table (product, qty, amount, at). Running it resets and seeds the store"
+    [block   ] products_table         5-6          "Products on sale: name, unit price in rupees, units in stock"
+    [block   ] sales_table            7-8          "Every sale: product name, quantity, amount charged, timestamp"
+
+▸ server.EP   (6 lines)
+    [block   ] server                 5-6          "Starts the bakery JSON server on a Unix socket in this folder"
+
+▸ shop.EP   (81 lines)
+    "Bakery backend. Sells products against stock, records sales, and answers JSON requests over a socket"
+    [activity] find_product           6-12         "Returns the product record with this name, or null when there is none"
+    [activity] sell                   15-30       taking p  "Sells qty units of a product. Fails when the product is unknown or stock is short. Returns the amount charged"
+    [activity] revenue                33-43        "Total rupees taken across all sales"
+    [activity] low_stock              46-53        "Names of products with fewer than 5 units left"
+    [activity] handle_request         56-81        "Routes one JSON request. Actions: sell (product, qty), revenue, low_stock. Always replies with JSON"
+
+─────────────────────────────────────────────
+6 modules · 5 activities · 1 data · 9 entries · 182 lines indexed
+
+═════════════════════════════════════════════
+CALL GRAPH   (7 call sites · 3 imported-cross-module · 0 MISSING-IMPORT · 0 native/unresolved)
+═════════════════════════════════════════════
+Cross-module calls are validated against declared imports. A call to an
+activity defined in a module the caller never imports is flagged as a
+missing import — it will fail at runtime. Use the reverse view before
+changing an activity to see every caller.
+═════════════════════════════════════════════
+
+module imports (declared):
+  server.EP                    →  shop.EP
+  day.EP                       →  shop.EP
+
+cross-module callers (what breaks if you change an activity):
+  shop.EP:sell
+      ← day.EP: (top)  (line 12)
+  shop.EP:revenue
+      ← day.EP: (top)  (line 19)
+  shop.EP:low_stock
+      ← day.EP: (top)  (line 21)

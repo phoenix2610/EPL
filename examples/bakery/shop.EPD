@@ -1,0 +1,27 @@
+EPD 1.0 — shop.EP
+generated: 2026-10-13 12:56:33
+─────────────────────────────────────────────
+
+[program ]  line 1         shop.EP
+  "Bakery backend. Sells products against stock, records sales, and answers JSON requests over a socket"
+
+[activity]  lines 6-12        find_product
+  params: wanted
+  "Returns the product record with this name, or null when there is none"
+
+[activity]  lines 15-30        sell
+  params: wanted, qty
+  "Sells qty units of a product. Fails when the product is unknown or stock is short. Returns the amount charged"
+
+[activity]  lines 33-43        revenue
+  "Total rupees taken across all sales"
+
+[activity]  lines 46-53        low_stock
+  "Names of products with fewer than 5 units left"
+
+[activity]  lines 56-81        handle_request
+  params: request
+  "Routes one JSON request. Actions: sell (product, qty), revenue, low_stock. Always replies with JSON"
+
+─────────────────────────────────────────────
+entries: 6 total  |  5 activities

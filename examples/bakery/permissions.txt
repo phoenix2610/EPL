@@ -1,0 +1,1 @@
+allow sockets in /tmp/claude-1000/-home-tathya-Desktop-EPL/92fce03e-b230-44c2-8a6e-8ba4a947c6b0/scratchpad/bakery

@@ -1,0 +1,4 @@
+import "shop.EP"
+
+describe server as "Starts the bakery JSON server on a Unix socket in this folder"
+serve on socket "bakery.sock" using handle_request

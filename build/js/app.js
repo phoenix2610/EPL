@@ -66,6 +66,8 @@
         (function initCounters() {
             const locEl = document.getElementById('stat-loc');
             const devEl = document.getElementById('stat-devs');
+            const strip = document.querySelector('.stats-strip');
+            if (!strip) return;      /* only the landing page has this strip */
             let fired = false;
 
             const observer = new IntersectionObserver(entries => {
@@ -79,7 +81,7 @@
                 });
             }, { threshold: 0.4 });
 
-            observer.observe(document.querySelector('.stats-strip'));
+            observer.observe(strip);
         })();
 
 
@@ -101,6 +103,7 @@
             ];
 
             const track = document.getElementById('marquee');
+            if (!track) return;      /* only the landing page has a marquee */
 
             // Duplicate for seamless loop
             const doubled = [...items, ...items];
@@ -159,6 +162,7 @@
         (function initNavScroll() {
             const nav = document.querySelector('.nav');
             const logoImg = document.querySelector('.logo-img');
+            if (!nav) return;        /* single pages have no nav bar */
             window.addEventListener('scroll', () => {
                 if (window.scrollY > 60) {
                     nav.style.padding = '1rem 3rem';

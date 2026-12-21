@@ -1,0 +1,7 @@
+to square taking n, return n times n!
+set tally as 0
+for i from 1 to 50000
+    set s by square with i
+    update tally as tally plus s
+!
+show tally

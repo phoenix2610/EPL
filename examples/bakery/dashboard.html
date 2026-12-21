@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bakery — Today</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+  </style>
+</head>
+<body>
+<!-- Custom Cursor -->
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="ring"></div>
+<div class="epl-page">
+  <h1>Bakery — Today</h1>
+  <p>Stock and sales read live from the bakery database.</p>
+  <hr>
+  <div class="epl-section">
+    <h3>At a glance</h3>
+    <div class="epl-row">
+      <div class="epl-stat"><div class="epl-stat-label">Revenue</div><div class="epl-stat-value">660</div></div>
+      <div class="epl-stat"><div class="epl-stat-label">Sales</div><div class="epl-stat-value">6</div></div>
+      <div class="epl-stat"><div class="epl-stat-label">Out of stock</div><div class="epl-stat-value">1</div></div>
+    </div>
+  </div>
+  <div class="epl-section">
+    <h3>Stock</h3>
+    <div class="epl-chart-wrap">
+      <div class="epl-chart-title">Units in stock</div>
+      <canvas id="chart1"></canvas>
+      <script>
+        new Chart(document.getElementById('chart1'), {
+          type: 'bar',
+          data: {
+            labels: ["cake slice", "croissant", "muffin", "bread"],
+            datasets: [{
+              label: 'stocks',
+              data: [0, 6, 2, 8],
+              borderColor: '#f43f5e', backgroundColor: '#f43f5e33',
+fill: false, tension: 0.4, borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: true } }
+          }
+        });
+      </script>
+    </div>
+    <div>
+      <h3>Products</h3>
+      <table>
+        <thead><tr>
+          <th>Name</th>
+          <th>Price</th>
+          <th>Stock</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td>cake slice</td>
+            <td>120</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td>croissant</td>
+            <td>65</td>
+            <td>6</td>
+          </tr>
+          <tr>
+            <td>muffin</td>
+            <td>50</td>
+            <td>2</td>
+          </tr>
+          <tr>
+            <td>bread</td>
+            <td>40</td>
+            <td>8</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="epl-section">
+    <h3>Sales</h3>
+    <div class="epl-report">
+      <h3>Sale amounts</h3>
+      <div class="epl-report-row"><span>Count</span><span>6</span></div>
+      <div class="epl-report-row"><span>Total</span><span>660</span></div>
+      <div class="epl-report-row"><span>Average</span><span>110</span></div>
+      <div class="epl-report-row"><span>Maximum</span><span>200</span></div>
+      <div class="epl-report-row"><span>Minimum</span><span>50</span></div>
+    </div>
+  </div>
+</div>
+<script>
+
+</script>
+</body>
+</html>

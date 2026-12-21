@@ -1,0 +1,5 @@
+set tally as 0
+for i from 1 to 400000
+    update tally as tally plus i
+!
+show tally

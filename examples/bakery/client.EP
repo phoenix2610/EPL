@@ -1,0 +1,10 @@
+describe client as "Sends a few JSON requests to the running bakery server and shows the replies"
+
+set reply as send json "{\"action\":\"sell\",\"product\":\"bread\",\"qty\":2}" to socket "bakery.sock"
+show reply
+set reply as send json "{\"action\":\"sell\",\"product\":\"muffin\",\"qty\":50}" to socket "bakery.sock"
+show reply
+set reply as send json "{\"action\":\"revenue\"}" to socket "bakery.sock"
+show reply
+set reply as send json "{\"action\":\"low_stock\"}" to socket "bakery.sock"
+show reply

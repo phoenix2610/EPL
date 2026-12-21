@@ -1,0 +1,79 @@
+describe shop_module as "Bakery backend. Sells products against stock, records sales, and answers JSON requests over a socket"
+
+describe find_product as "Returns the product record with this name, or null when there is none"
+to find_product taking wanted
+    set matches as records in "products" where name is wanted
+    if matches is empty then
+        return null
+    !
+    return item 0 of matches
+!
+
+describe sell as "Sells qty units of a product. Fails when the product is unknown or stock is short. Returns the amount charged"
+to sell taking wanted, qty
+    set p by find_product with wanted
+    if p is null then
+        fail with "no product called " plus wanted
+    !
+    set stock_left as field "stock" from p
+    if qty greater than stock_left then
+        fail with "only " plus stock_left plus " " plus wanted plus " left"
+    !
+    set unit as field "price" from p
+    set amount as unit times qty
+    delete from "products" where name is wanted
+    save into "products" with name as wanted, price as unit, stock as stock_left minus qty
+    save into "sales" with product as wanted, qty as qty, amount as amount, at as now
+    return amount
+!
+
+describe revenue as "Total rupees taken across all sales"
+to revenue
+    set all_sales as records in "sales"
+    set amounts as empty list
+    for each s in all_sales
+        add field "amount" from s to amounts
+    !
+    if amounts is empty then
+        return 0
+    !
+    return total of amounts
+!
+
+describe low_stock as "Names of products with fewer than 5 units left"
+to low_stock
+    set low as records in "products" where stock less than 5
+    set names as empty list
+    for each p in low
+        add field "name" from p to names
+    !
+    return names
+!
+
+describe handle_request as "Routes one JSON request. Actions: sell (product, qty), revenue, low_stock. Always replies with JSON"
+to handle_request taking request
+    set req as parse json request
+    set action as field "action" from req
+    set reply as empty record
+    attempt
+        if action is "sell" then
+            set amt by sell with (field "product" from req) and (field "qty" from req)
+            update field "ok" of reply as true
+            update field "charged" of reply as amt
+        otherwise if action is "revenue" then
+            set r by revenue
+            update field "ok" of reply as true
+            update field "revenue" of reply as r
+        otherwise if action is "low_stock" then
+            set l by low_stock
+            update field "ok" of reply as true
+            update field "low" of reply as l
+        otherwise
+            fail with "unknown action " plus action
+        !
+    if fails then
+        update field "ok" of reply as false
+        update field "error" of reply as error message
+    !
+    return to json reply
+!

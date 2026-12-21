@@ -1,0 +1,21 @@
+import "shop.EP"
+
+describe day as "Runs a scripted day of sales against shop.EP and prints a summary, including two sales that must be refused"
+
+set orders as [["bread", 5], ["croissant", 2], ["muffin", 1], ["cake slice", 1], ["donut", 1], ["bread", 3]]
+for each o in orders
+    set what as item 0 of o
+    set qty as item 1 of o
+    attempt
+        set amt by sell with what and qty
+        show "sold " plus qty plus " " plus what plus " for " plus amt
+    if fails then
+        show "refused: " plus error message
+    !
+!
+
+set r by revenue
+show "revenue: " plus r
+set low by low_stock
+show "low stock: " plus (low joined by ", ")
+show "sales rows: " plus (count records in "sales")

@@ -1,0 +1,42 @@
+# dashboard.EPF — bakery dashboard, built from live database reads
+
+describe bakery_dashboard as "Owner dashboard: stock levels, revenue, and recent sales read live from the .EPDB store"
+
+set products as records in "products"
+set names as empty list
+set stocks as empty list
+set rows as empty list
+for each p in products
+    add field "name" from p to names
+    add field "stock" from p to stocks
+    add [field "name" from p, field "price" from p, field "stock" from p] to rows
+!
+
+set sale_rows as records in "sales"
+set amounts as empty list
+for each s in sale_rows
+    add field "amount" from s to amounts
+!
+set takings as total of amounts
+set sale count as count records in "sales"
+set sold out as count records in "products" where stock is 0
+
+make page saved as "dashboard.html" styled as "dark"
+    heading "Bakery — Today"
+    paragraph "Stock and sales read live from the bakery database."
+    divider
+    section "At a glance"
+        row
+            make stat "Revenue" from takings
+            make stat "Sales" from sale count
+            make stat "Out of stock" from sold out
+        !
+    !
+    section "Stock"
+        make bar chart for x axis as names and y axis as stocks titled "Units in stock"
+        make table from rows titled "Products" with headers ["Name", "Price", "Stock"]
+    !
+    section "Sales"
+        make report from amounts titled "Sale amounts"
+    !
+!
