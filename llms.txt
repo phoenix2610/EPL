@@ -1,0 +1,600 @@
+# EPL — English Programming Language
+
+> EPL source reads as English sentences and runs on a single C binary, `epl`.
+> This file is the complete working spec for writing `.EP` programs. Every
+> example below is executed by the test suite (`tests/llms_txt_test.py`), and
+> its output must match the `output` block that follows it.
+
+Run a program with `epl program.EP`. Check syntax without running it with
+`epl --check program.EP` (exit 0 = valid). A program exits 1 if an error is
+not caught.
+
+## Rules that differ from other languages
+
+- Blocks close with `!` on its own line. There is no indentation rule, no `end`, no braces.
+- Comments start with `#` or `--`.
+- Create a variable with `set NAME as VALUE`. Change it with `update NAME as VALUE`.
+  `update` on a name that was never `set` is an error.
+- Call an activity (function) with `set RESULT by NAME with ARG and ARG`.
+  There is no `f(x)` call syntax.
+- Operators are words: `plus minus times divided by modulo power of`.
+  `+` also works for addition and for joining text.
+- Comparisons are words: `is`, `is not`, `greater than`, `less than`,
+  `at least` (>=), `at most` (<=).
+- Lists and text index from 0 with `item N of X`. There is no `x[0]`.
+- Using a name that was never set is an error (with a "did you mean" hint).
+- Names can be several words long (`set total price as 5`), so a guessed
+  built-in like `sort prices` reads as the unknown name "sort prices". Use the
+  forms in this file (`sorted prices`).
+
+## Output
+
+```epl
+show "Hello, world"
+show 42
+show "Total: " plus 10
+display "display is a synonym for show"
+```
+```output
+Hello, world
+42
+Total: 10
+display is a synonym for show
+```
+
+## Values
+
+Numbers (one numeric type), text, `true`/`false`, `null`, lists, records (from
+JSON), graphs. Whole numbers print without a decimal point; other numbers print
+with up to 15 significant digits.
+
+```epl
+set count as 3
+set price as 19.99
+set name as "Ada"
+set ready as true
+set scores as [85, 92, 78]
+set nested as [1, [2, 3], "a"]
+show nested
+show 10 divided by 4
+show 10 divided by 3
+show -3
+show 3 minus -2
+show "line one\nline two"
+```
+```output
+[1, [2, 3], a]
+2.5
+3.33333333333333
+-3
+5
+line one
+line two
+```
+
+Text escapes: `\"`, `\n`, `\t`, `\\`. Lists print with their text unquoted.
+
+## Arithmetic
+
+```epl
+show 7 plus 2
+show 7 minus 2
+show 7 times 2
+show 7 divided by 2
+show 7 modulo 2
+show 2 power of 10
+show (5 plus 3) times 2
+show 2 plus 3 times 4
+```
+```output
+9
+5
+14
+3.5
+1
+1024
+16
+14
+```
+
+- `times`, `divided by` and `modulo` bind tighter than `plus` and `minus`.
+  Use parentheses to group.
+- Division or modulo by zero raises an error.
+- Text that is entirely a number counts as that number in arithmetic, so input
+  read from text works: `"42" times 2` is `84`. `"42" plus 1` joins text
+  (`"421"`), because `plus` with any text joins.
+- Arithmetic on anything else (words, lists, null) raises an error.
+- There is no integer-division operator. Use `modulo`:
+  `(n minus (n modulo 10)) divided by 10` drops the last digit.
+
+## Comparison and logic
+
+```epl
+set age as 20
+show age at least 18
+show age is 20
+show age is not 21
+show age greater than 30 or age less than 25
+show not (age is 20)
+show "apple" less than "banana"
+show 18 is "18"
+```
+```output
+true
+true
+true
+true
+false
+true
+true
+```
+
+Text compares alphabetically. A number and its text form are equal (`18 is "18"`).
+
+## Variables and conditionals
+
+```epl
+set score as 75
+if score at least 90 then
+    show "A"
+otherwise if score at least 60 then
+    show "Pass"
+otherwise
+    show "Fail"
+!
+update score as score plus 20
+show score
+set label as "high" if score at least 90 otherwise "low"
+show label
+```
+```output
+Pass
+95
+high
+```
+
+An `if` chain (any number of `otherwise if`, plus an optional final
+`otherwise`) is closed by a single `!`.
+
+## Loops
+
+```epl
+repeat 3 times with i
+    show "step " plus i
+!
+for i from 1 to 3
+    show i
+!
+for i from 3 down to 1
+    show i
+!
+for each fruit in ["apple", "pear"]
+    show fruit
+!
+set n as 0
+while n less than 3
+    update n as n plus 1
+!
+show n
+repeat until n is 5
+    update n as n plus 1
+!
+show n
+```
+```output
+step 0
+step 1
+step 2
+1
+2
+3
+3
+2
+1
+apple
+pear
+3
+5
+```
+
+- The `repeat … with i` counter starts at 0. `for i from A to B` includes both ends.
+- `break` leaves a loop and `continue` skips to its next pass.
+- `repeat indefinitely` loops until a `break`.
+
+```epl
+set n as 0
+repeat indefinitely
+    update n as n plus 1
+    if n modulo 2 is 0 then
+        continue
+    !
+    if n greater than 7 then
+        break
+    !
+    show n
+!
+```
+```output
+1
+3
+5
+7
+```
+
+## Lists
+
+```epl
+set scores as [85, 92, 78, 95]
+show item 0 of scores
+show size of scores
+add 60 to scores
+show scores
+show total of scores
+show average of [1, 2]
+show maximum of scores
+show minimum of scores
+show sorted scores
+show reversed scores
+show scores contains 92
+show 92 is any of [91, 92]
+set passed as scores where score at least 90
+show passed
+```
+```output
+85
+4
+[85, 92, 78, 95, 60]
+410
+1.5
+95
+60
+[60, 78, 85, 92, 95]
+[60, 95, 78, 92, 85]
+true
+true
+[92, 95]
+```
+
+- In `LIST where NAME CONDITION`, NAME is any word you choose for the current item.
+- `sorted` sorts numbers numerically and text alphabetically. `reversed` flips the order.
+- `add VALUE to LIST` appends. `update item N of LIST as VALUE` replaces an item.
+- Asking for an item that doesn't exist is an error that says how many items there are.
+
+```epl
+set doubled as empty list
+for each x in [1, 2, 3]
+    add x times 2 to doubled
+!
+update item 0 of doubled as 100
+show doubled
+show doubled is empty
+show empty list is empty
+```
+```output
+[100, 4, 6]
+false
+true
+```
+
+## Text
+
+```epl
+set name as "Phoenix"
+show size of name
+show name in uppercase
+show name in lowercase
+show "  padded  " trimmed
+show name starts with "Ph"
+show name ends with "ix"
+show name contains "oen"
+show name with "Ph" replaced by "F"
+set parts as "a,b,c" split by ","
+show parts
+show parts joined by " - "
+set letters as "abc" split by ""
+show letters
+show reversed letters joined by ""
+show item 1 of "abc"
+for each letter in "hi"
+    show letter
+!
+show code of "A"
+show character with code 66
+show "" is empty
+```
+```output
+7
+PHOENIX
+phoenix
+padded
+true
+true
+true
+Foenix
+[a, b, c]
+a - b - c
+[a, b, c]
+cba
+b
+h
+i
+65
+B
+true
+```
+
+- `size of`, `item N of`, `for each` and `split by ""` all work on characters.
+  Text cannot be changed in place, so build new text with `plus`.
+- `code of "A"` gives the character code 65. `character with code 66` gives "B".
+- Build text with `plus` or `+`: `"x = " plus x`.
+- `rounded to N`, `as currency` and `as percentage` format the whole calculation
+  on their left, back to the last piece of text, and return text.
+
+```epl
+set total as 10
+show total divided by 3 rounded to 2
+show "Average: " plus total divided by 3 rounded to 2
+show 45.6 as percentage
+show total times 1.08 as currency
+```
+```output
+3.33
+Average: 3.33
+45.6%
+$10.80
+```
+
+`as percentage` appends `%` without multiplying, so pass it the percentage
+itself (`(part divided by whole) times 100`).
+
+## Type checks
+
+```epl
+set v as 3
+show v is a number
+show v is a string
+show [1] is a list
+show true is a boolean
+```
+```output
+true
+false
+true
+true
+```
+
+## Activities (functions)
+
+```epl
+describe add as "Adds two numbers"
+to add taking a, b
+    return a plus b
+!
+set r by add with 2 and 3
+show r
+set r by add with r times 2 and 1
+show r
+
+to factorial taking n
+    if n at most 1 then
+        return 1
+    !
+    set rest by factorial with n minus 1
+    return n times rest
+!
+set f by factorial with 10
+show f
+
+to greet, return "hi"!
+to square taking n, return n times n!
+set g by greet
+show g
+set s by square with 7
+show s
+```
+```output
+5
+11
+3628800
+hi
+49
+```
+
+- Define with `to NAME taking P1, P2` and close with `!`. Parameters are local.
+- `return VALUE` returns a value. A bare `return` returns `null`.
+- Arguments are separated by `with`, `and` or `from`, and each one can be a
+  full calculation (`with r times 2 and 1`).
+- The argument count is checked, and a mismatch is an error.
+- Activities can be recursive and can read or `update` variables set outside them.
+- An activity call must be its own `set … by …` statement. It cannot sit
+  inside a larger expression.
+- `describe NAME as "…"` documents an activity. It is optional but recommended.
+
+## Errors
+
+```epl
+attempt
+    set x as 10 divided by 0
+if fails then
+    show "caught: " plus error message
+!
+
+to withdraw taking balance, amount
+    if amount greater than balance then
+        fail with "insufficient funds"
+    !
+    return balance minus amount
+!
+attempt
+    set left by withdraw with 10 and 50
+if fails then
+    show error message
+!
+show "still running"
+```
+```output
+caught: Division by zero
+insufficient funds
+still running
+```
+
+- `attempt … if fails then … !` catches any error raised inside the block.
+- `fail with "reason"` raises an error, and `check that CONDITION` raises if the condition is false.
+- An uncaught error prints `[EPL Runtime Error] Line N: …` to stderr, stops
+  the program, and exits with status 1.
+
+## Records and JSON
+
+A record holds named fields. Start an empty one with `empty record`, or parse
+JSON. Read a field with `field "name" from RECORD`, and set one with
+`update field "name" of RECORD as VALUE`. Dotted paths reach into nested
+records and lists, both when reading and when updating.
+
+```epl
+set customer as empty record
+update field "name" of customer as "Asha"
+update field "visits" of customer as 3
+show field "name" from customer
+show size of customer
+show keys of customer
+for each key in customer
+    show key plus " = " plus field key from customer
+!
+show to json customer
+
+set doc as parse json "{\"user\":{\"name\":\"Ada\",\"tags\":[\"x\",\"y\"]},\"ok\":true}"
+show field "user.tags.1" from doc
+update field "user.name" of doc as "Grace"
+show to json doc
+set people as parse json "[{\"name\":\"a\",\"age\":30},{\"name\":\"b\",\"age\":12}]"
+set adults as people where age at least 18
+show size of adults
+show field "name" from (item 0 of adults)
+show to json [1, "two", true]
+```
+```output
+Asha
+2
+[name, visits]
+name = Asha
+visits = 3
+{"name":"Asha","visits":3}
+y
+{"user":{"name":"Grace","tags":["x","y"]},"ok":true}
+1
+a
+[1,"two",true]
+```
+
+- `for each KEY in RECORD` loops over field names in the order they were added.
+- Reading a missing field with `field … from` is an error. Inside `where` on a
+  list of records, each field is available by its bare name, and a missing
+  field reads as `null`.
+- `to json VALUE` turns any record or list into compact JSON text.
+
+## Graphs
+
+```epl
+set g as graph
+link home to shop in g
+link shop to depot in g
+show route from home to depot in g
+show connected to home in g
+show (connected to home in g) contains "depot"
+```
+```output
+[home, shop, depot]
+[shop, depot]
+true
+```
+
+`route from A to B in G` is the shortest path, as a list. `connected to A in G`
+lists every node reachable from A. Node names are bare words.
+
+## Input
+
+```epl-noexec
+provide answer as user entry from "Your name: "
+```
+
+`provide` prints the prompt and reads a line from stdin (numbers become numbers).
+At end of input it raises an error.
+
+## Hashing and randomness
+
+```epl
+show sha256 of "abc"
+show size of (random token of 32)
+set roll as random number from 1 to 6
+show roll at least 1 and roll at most 6
+```
+```output
+ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+32
+true
+```
+
+`sha256 of TEXT` gives a 64-character hex digest. `random token of N` gives N
+random hex characters from the operating system, which is good for IDs and
+session tokens. `random number from A to B` gives a whole number, with both
+ends included. Never build a shell command to do these things.
+
+## Files, commands and the network
+
+```epl-noexec
+set content as read file "data/notes.txt"
+write content to file "data/out.txt"
+append "a line" to file "data/log.txt"
+set exists as file exists "data/out.txt"
+delete file "data/out.txt"
+set listing as run "ls"        -- captured stdout; a non-zero exit raises
+set key as get env "API_KEY"   -- null if unset
+set stamp as now               -- ISO-8601 text
+sleep 1
+```
+
+Also available: `post json BODY to "http://…"` (HTTP only, no TLS),
+`send json BODY to socket "/path"`, and
+`serve on socket "/path" using HANDLER` with `reply with VALUE`.
+
+**Permissions.** A program may read and write files inside its own folder.
+Everything else needs a line in the operator's `permissions.txt`: files
+elsewhere, shell commands, network, sockets and environment variables. A
+refused operation raises an error that starts with `permission denied:` and
+names the line the operator would add. Do not try to work around a denial,
+and never write `permissions.txt`, which is always refused. If the task needs
+the access, say which line the operator should add. Keep data files in the
+program's folder, for example under `data/`.
+
+## Modules
+
+```epl-noexec
+import "lib/text.EP"
+```
+
+An import loads the module's activities and its top-level `set X as LITERAL`
+constants. It runs nothing else. Paths are relative to the importing file.
+
+## Not available (write it another way)
+
+| Instead of | Write |
+|---|---|
+| `f(x)` | `set r by f with x` |
+| `x % y`, `x mod y` | `x modulo y` |
+| `len(x)`, `length of x` | `size of x` |
+| `sort(x)` | `sorted x` |
+| `sum(x)`, `max(x)` | `total of x`, `maximum of x` |
+| `x.upper()` | `x in uppercase` |
+| `s[i]`, `list[i]` | `item i of s` |
+| `list[i] = v` | `update item i of list as v` |
+| `d["k"]`, `d["k"] = v` | `field "k" from d`, `update field "k" of d as v` |
+| `{}`, `[]` | `empty record`, `empty list` |
+| `len(x) == 0` | `x is empty` |
+| `ord(c)`, `chr(n)` | `code of c`, `character with code n` |
+| `str(n)` | `"" plus n` |
+| `x == y`, `x != y` | `x is y`, `x is not y` |
+| `x >= y` | `x at least y` |
+| `print(x)` | `show x` |
+| `else:` / `elif` | `otherwise` / `otherwise if` |
+| `}` / `end` | `!` |
+| `for k in d` | `for each k in d` |

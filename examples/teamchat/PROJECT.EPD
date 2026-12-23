@@ -1,0 +1,205 @@
+EPD-WORKSPACE 1.0 — .
+generated: 2026-07-22 13:23:34
+modules: 13   activities: 54   data: 0   views: 0   lines: 889
+═════════════════════════════════════════════
+Read this map to locate a module, then open that module's own .EPD,
+then only that module's source. Line ranges below point into source.
+═════════════════════════════════════════════
+
+▸ auth.EP   (112 lines)
+    [block   ] auth_module            12-14        "Account lifecycle: register, login, session verification, and logout. Persists to users and sessions, hashes passwords with a per-user salt"
+    [activity] user_exists            15-21       taking n  "True when a username is already registered"
+    [activity] find_user              24-31       taking n  "Returns the user record for a username, or null when absent"
+    [activity] register               34-60        "Registers a new account. Validates input, rejects duplicates, stores a salted hash, and returns a JSON result"
+    [activity] login                  63-81        "Authenticates a user and, on success, issues a session token. Returns a JSON result"
+    [activity] whoami                 84-92       taking n  "Resolves a session token to its username, or empty when the token is unknown"
+    [activity] require_session        95-101       "Returns a JSON error when a token is invalid, or empty when it is valid — a guard for protected actions"
+    [activity] logout                 104-107      "Ends a session by deleting its token. Returns a JSON result"
+    [activity] user_count             110-112      "Returns the number of registered accounts"
+
+▸ data/schema.EPDB   (31 lines)
+    "TeamChat database schema: users, sessions, rooms, memberships, messages — plus initial seed data"
+    [block   ] users_table            11-12        "Registered accounts: username, email, salt, password hash, joined timestamp"
+    [block   ] sessions_table         14-15        "Active login sessions: token, username, issued timestamp"
+    [block   ] rooms_table            17-18        "Chat rooms: slug, name, owner, created timestamp"
+    [block   ] memberships_table      20-21        "Room membership: which user has joined which room, and when"
+    [block   ] messages_table         23-24        "Message history: room slug, author, body, timestamp"
+    [block   ] seed_general           27-28        "Seeds the default #general room owned by the system account"
+
+▸ lib/crypto.EP   (37 lines)
+    "Password hashing (sha256) and random token minting via the system runtime"
+    [activity] hash_password          11-16        "Hashes a password with a salt using sha256sum, returning a 32-char hex digest"
+    [activity] verify_password        19-25        "Returns true when a password matches a stored salt+hash pair"
+    [activity] make_salt              28-31        "Generates a short random hex salt from /dev/urandom"
+    [activity] make_token             34-37        "Mints a random session token (32 hex chars)"
+
+▸ lib/text.EP   (73 lines)
+    "String helpers — cleaning, casing, slugs, and word counting used across TeamChat"
+    [activity] clean                  10-12        "Trims surrounding whitespace from a string and returns it"
+    [activity] is_blank               15-21        "True when a string is empty or only whitespace"
+    [activity] lower                  24-26        "Returns the lowercase form of a string"
+    [activity] shout                  29-31        "Returns the uppercase form of a string"
+    [activity] slug                   34-39        "Turns a display name into a url-safe slug: lowercase with dashes for spaces"
+    [activity] word_count             42-49        "Counts whitespace-separated words in a string"
+    [activity] char_count             52-54        "Returns the number of characters in a string"
+    [activity] first_part             57-60        "Returns the portion of a string before the given separator"
+    [activity] last_part              63-68        "Returns the portion of a string after the given separator"
+    [activity] pad_label              71-73        "Appends a colon and space, for consistent label formatting"
+
+▸ lib/timeutil.EP   (47 lines)
+    "Timestamp helpers built on the runtime clock — ISO stamps split into date and time parts"
+    [activity] stamp                  9-11         "Returns the current timestamp as an ISO-8601 string"
+    [activity] date_of                14-17        "Extracts the calendar date (YYYY-MM-DD) from an ISO timestamp"
+    [activity] time_of                20-27       taking n  "Extracts the wall-clock time (HH:MM:SS) from an ISO timestamp"
+    [activity] today                  30-34        "Returns today's calendar date"
+    [activity] short_time             37-47       taking n  "Returns HH:MM from an ISO timestamp, dropping seconds"
+
+▸ lib/validate.EP   (90 lines)
+    [block   ] validation_library     10-12        "Input validation — usernames, emails, passwords, room names, message bodies. Returns an error string, or empty when valid"
+    [activity] check_username         13-30       taking n  "Validates a username: 3-20 chars, no spaces. Returns error text or empty"
+    [activity] check_email            33-47        "Validates an email address shape (has @ and a dot). Returns error text or empty"
+    [activity] check_password         50-60       taking n  "Validates a password: at least 6 characters. Returns error text or empty"
+    [activity] check_room_name        63-77       taking n  "Validates a room name: 2-40 chars. Returns error text or empty"
+    [activity] check_message          80-90       taking n  "Validates a message body: non-empty, at most 2000 chars. Returns error text or empty"
+
+▸ messages.EP   (80 lines)
+    [block   ] messages_module        10-12        "Message posting and history. A message has a room slug, an author, a body, and a timestamp"
+    [activity] post_message           13-23        "Validates and stores a message in a room. Returns a JSON result with the timestamp"
+    [activity] message_to_json        26-32        "Renders one message record as a JSON object with a short time"
+    [activity] room_history           35-48        "Returns every message in a room as a JSON array, oldest first"
+    [activity] recent_messages        51-70        "Returns the most recent messages in a room (up to limit) as a JSON array, newest first"
+    [activity] message_count          73-75        "Returns how many messages a room holds"
+    [activity] total_messages         78-80        "Returns the total number of messages across all rooms"
+
+▸ presence.EP   (61 lines)
+    [block   ] presence_module        9-11         "Online/offline presence tracking. One row per user holding their status and last-seen time"
+    [activity] set_status             12-17        "Sets a user's presence to the given status (online/away/offline), replacing any previous row"
+    [activity] go_online              20-23        "Marks a user online"
+    [activity] go_offline             26-29        "Marks a user offline"
+    [activity] status_of              32-40       taking n  "Returns a user's current status, defaulting to offline when unknown"
+    [activity] online_json            43-56        "Returns the usernames currently online as a JSON array"
+    [activity] online_count           59-61        "Returns how many users are currently online"
+
+▸ rooms.EP   (112 lines)
+    [block   ] rooms_module           11-13        "Room lifecycle: create, list, join, and membership queries. A room has a slug (id), display name, owner, and creation time"
+    [activity] room_exists            14-20       taking n  "True when a room with the given slug exists"
+    [activity] find_room              23-30       taking n  "Returns the room record for a slug, or null when absent"
+    [activity] create_room            33-49        "Creates a room from a display name and owner. Validates the name, derives a slug, rejects duplicates, and returns a JSON result"
+    [activity] rooms_json             52-67        "Returns every room as a JSON array — slug, name, and owner"
+    [activity] is_member              70-84       taking n  "True when a user has joined a room"
+    [activity] join_room              87-102       "Adds a user to a room if the room exists and they are not already a member. Returns a JSON result"
+    [activity] member_count           105-107      "Returns how many members a room has"
+    [activity] room_count             110-112      "Returns the total number of rooms"
+
+▸ server.EP   (119 lines)
+    [block   ] server_module          17-19        "JSON request router for TeamChat. Dispatches actions to auth, rooms, messages and presence, enforcing sessions on protected actions"
+    [activity] deny                   20-22        "Builds a standard JSON error reply"
+    [activity] handle_request         25-116       "Routes one JSON request to a module and returns its JSON reply. Public: register, login, list_rooms, history, recent, online. Protected (need token): logout, whoami, create_room, join_room, post_message, presence"
+
+▸ ui/chat.EPF   (43 lines)
+    "The live chat screen — room switcher, message history, and composer, driven by the JSON actions list_rooms, history and post_message"
+
+▸ ui/dashboard.EPF   (44 lines)
+    "Live admin dashboard for TeamChat — real user, room and message counts pulled straight from the database"
+
+▸ ui/login.EPF   (40 lines)
+    "Sign-in and sign-up screen for TeamChat, wired to the JSON auth actions register and login"
+
+─────────────────────────────────────────────
+13 modules · 54 activities · 0 data · 66 entries · 889 lines indexed
+
+═════════════════════════════════════════════
+CALL GRAPH   (56 call sites · 40 imported-cross-module · 0 MISSING-IMPORT · 0 native/unresolved)
+═════════════════════════════════════════════
+Cross-module calls are validated against declared imports. A call to an
+activity defined in a module the caller never imports is flagged as a
+missing import — it will fail at runtime. Use the reverse view before
+changing an activity to see every caller.
+═════════════════════════════════════════════
+
+module imports (declared):
+  lib/validate.EP              →  lib/text.EP
+  auth.EP                      →  lib/validate.EP
+  auth.EP                      →  lib/crypto.EP
+  auth.EP                      →  lib/timeutil.EP
+  rooms.EP                     →  lib/validate.EP
+  rooms.EP                     →  lib/text.EP
+  rooms.EP                     →  lib/timeutil.EP
+  messages.EP                  →  lib/validate.EP
+  messages.EP                  →  lib/timeutil.EP
+  presence.EP                  →  lib/timeutil.EP
+  server.EP                    →  auth.EP
+  server.EP                    →  rooms.EP
+  server.EP                    →  messages.EP
+  server.EP                    →  presence.EP
+
+cross-module callers (what breaks if you change an activity):
+  auth.EP:register
+      ← server.EP: handle_request  (line 34)
+  auth.EP:login
+      ← server.EP: handle_request  (line 40)
+  auth.EP:whoami
+      ← server.EP: handle_request  (line 71)
+  auth.EP:logout
+      ← server.EP: handle_request  (line 81)
+  lib/crypto.EP:hash_password
+      ← auth.EP: register  (line 54)
+  lib/crypto.EP:verify_password
+      ← auth.EP: login  (line 71)
+  lib/crypto.EP:make_salt
+      ← auth.EP: register  (line 53)
+  lib/crypto.EP:make_token
+      ← auth.EP: login  (line 76)
+  lib/text.EP:clean
+      ← lib/validate.EP: check_username  (line 14)
+      ← lib/validate.EP: check_email  (line 34)
+      ← lib/validate.EP: check_room_name  (line 64)
+  lib/text.EP:is_blank
+      ← lib/validate.EP: check_username  (line 15)
+      ← lib/validate.EP: check_email  (line 35)
+      ← lib/validate.EP: check_password  (line 51)
+      ← lib/validate.EP: check_room_name  (line 65)
+      ← lib/validate.EP: check_message  (line 81)
+  lib/text.EP:slug
+      ← rooms.EP: create_room  (line 39)
+  lib/text.EP:last_part
+      ← lib/validate.EP: check_email  (line 40)
+  lib/timeutil.EP:stamp
+      ← auth.EP: register  (line 55)
+      ← auth.EP: login  (line 77)
+      ← rooms.EP: create_room  (line 45)
+      ← rooms.EP: join_room  (line 98)
+      ← messages.EP: post_message  (line 19)
+      ← presence.EP: set_status  (line 14)
+  lib/timeutil.EP:short_time
+      ← messages.EP: message_to_json  (line 30)
+  lib/validate.EP:check_username
+      ← auth.EP: register  (line 35)
+  lib/validate.EP:check_email
+      ← auth.EP: register  (line 39)
+  lib/validate.EP:check_password
+      ← auth.EP: register  (line 43)
+  lib/validate.EP:check_room_name
+      ← rooms.EP: create_room  (line 34)
+  lib/validate.EP:check_message
+      ← messages.EP: post_message  (line 14)
+  messages.EP:post_message
+      ← server.EP: handle_request  (line 102)
+  messages.EP:room_history
+      ← server.EP: handle_request  (line 49)
+  messages.EP:recent_messages
+      ← server.EP: handle_request  (line 55)
+  presence.EP:go_online
+      ← server.EP: handle_request  (line 106)
+  presence.EP:go_offline
+      ← server.EP: handle_request  (line 110)
+  presence.EP:online_json
+      ← server.EP: handle_request  (line 59)
+  rooms.EP:create_room
+      ← server.EP: handle_request  (line 86)
+  rooms.EP:rooms_json
+      ← server.EP: handle_request  (line 44)
+  rooms.EP:is_member
+      ← server.EP: handle_request  (line 97)
+  rooms.EP:join_room
+      ← server.EP: handle_request  (line 91)

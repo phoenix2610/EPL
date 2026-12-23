@@ -1,0 +1,8 @@
+set name as "Ada Lovelace"
+set born as 1815
+set languages as [ "English", "French" ]
+for each lang in languages
+    show lang
+!
+show name
+show born

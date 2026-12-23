@@ -1,0 +1,44 @@
+# ═══════════════════════════════════════════════════════════
+# dashboard.EPF — TeamChat admin dashboard (frontend)
+# Reads LIVE data from the shared .epdata store (reads are allowed in .EPF)
+# and renders an HTML page with real counts. Generates dashboard.html and
+# records the output in .epbind. Run from the project root so it sees .epdata.
+# ═══════════════════════════════════════════════════════════
+
+describe teamchat_dashboard as "Live admin dashboard for TeamChat — real user, room and message counts pulled straight from the database"
+
+# ── live metrics from the database ──────────────────────────
+# (Column/variable names avoid EPF display keywords like `status` and `now`.)
+set members as count records in "users"
+set rooms as count records in "rooms"
+set messages as count records in "messages"
+set sessions as count records in "sessions"
+
+# ── message volume series for the report ────────────────────
+set room volumes as [0]
+
+make page saved as "dashboard.html" styled as "dark"
+
+    heading "TeamChat — Control Room"
+    paragraph "Live operational metrics, read directly from the .EPDB store."
+    divider
+
+    section "At a glance"
+        row
+            make stat "Members" from members
+            make stat "Rooms" from rooms
+            make stat "Messages" from messages
+            make stat "Active sessions" from sessions
+        !
+    !
+
+    section "Health"
+        paragraph "All backend modules (auth, rooms, messages, presence) route through server.EP over a Unix socket."
+        make report from room volumes titled "Message distribution"
+    !
+
+    section "About"
+        paragraph "Full-stack EPL: .EP backend logic, .EPDB persistence, .EPF presentation — one language, one mental model."
+    !
+
+!

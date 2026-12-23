@@ -1,0 +1,7 @@
+{
+  "outputs": [
+    { "source": "ui/dashboard.EPF", "file": "dashboard.html", "type": "html", "updated": "2026-07-22 13:24:29" },
+    { "source": "ui/login.EPF", "file": "login.html", "type": "html", "updated": "2026-07-22 13:21:33" },
+    { "source": "ui/chat.EPF", "file": "chat.html", "type": "html", "updated": "2026-07-22 13:21:33" }
+  ]
+}

@@ -1,0 +1,21 @@
+set pear as "pear"
+set apple as "apple"
+set mango as "mango"
+set kiwi as "kiwi"
+
+for each fruit in [pear, apple, mango, kiwi]
+    show fruit
+
+show sorted [5, 3, 9, 1]
+
+set pear as "pear"
+set apple as "apple"
+set mango as "mango"
+set kiwi as "kiwi"
+
+set pear as "pear"
+set apple as "apple"
+set mango as "mango"
+set kiwi as "kiwi"
+
+show sorted [5, 3, 9, 1]

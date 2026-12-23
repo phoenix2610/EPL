@@ -1,0 +1,42 @@
+describe time_library as "Timestamp helpers built on the runtime clock — ISO stamps split into date and time parts"
+
+describe stamp as "Returns the current timestamp as an ISO-8601 string"
+to stamp
+    return now
+!
+
+describe date_of as "Extracts the calendar date (YYYY-MM-DD) from an ISO timestamp"
+to date_of taking iso
+    set parts as iso split by "T"
+    return item 0 of parts
+!
+
+describe time_of as "Extracts the wall-clock time (HH:MM:SS) from an ISO timestamp"
+to time_of taking iso
+    set parts as iso split by "T"
+    set n as size of parts
+    if n at least 2 then
+        return item 1 of parts
+    !
+    return ""
+!
+
+describe today as "Returns today's calendar date"
+to today
+    set ts as now
+    set d by date_of with ts
+    return d
+!
+
+describe short_time as "Returns HH:MM from an ISO timestamp, dropping seconds"
+to short_time taking iso
+    set t by time_of with iso
+    set parts as t split by ":"
+    set n as size of parts
+    if n at least 2 then
+        set hh as item 0 of parts
+        set mm as item 1 of parts
+        return hh plus ":" plus mm
+    !
+    return t
+!

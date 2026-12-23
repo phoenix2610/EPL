@@ -1,0 +1,7 @@
+set reversed as empty list
+for each c in "stressed"
+    update item 0 of reversed as reversed
+    add c times 1 to reversed
+!
+update item 0 of reversed as reversed
+show reversed

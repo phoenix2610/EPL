@@ -1,0 +1,7 @@
+set min as empty record
+set max as empty record
+for each x in [42, 17, 93, 8, 56]
+    update min by f(x) if x is smaller than min else min
+    update max by f(x) if x is larger than max else max
+show min
+show max

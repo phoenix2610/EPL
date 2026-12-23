@@ -1,0 +1,15 @@
+set sentence as empty string
+for each line in program.EP
+    show sentence plus line
+if sentence is not empty then
+    set words as split sentence into word list
+    for each word in words
+        if word is a number or "true" or "false" or "null" or "[", "]" or "'" or '"' then
+            update sentence as sentence plus word
+        else
+            show word plus " "
+            show length of word
+        endif
+    endif
+endif
+show sentence

@@ -1,0 +1,10 @@
+set x as 27
+while x at least 1 do
+    if x modulo 2 is 0 then
+        update x as x divided by 2
+    else
+        set y as x times 3 plus 1
+        update x as y
+    !
+end while
+show steps taken to reach 1

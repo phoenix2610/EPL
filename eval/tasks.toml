@@ -1,0 +1,859 @@
+
+[[task]]
+id = "hello"
+prompt = "Print exactly: Hello, World!"
+python = '''
+print("Hello, World!")
+'''
+epl = '''
+show "Hello, World!"
+'''
+
+[[task]]
+id = "sum_1_to_100"
+prompt = "Print the sum of the whole numbers from 1 to 100 inclusive, computed with a loop."
+python = '''
+total = 0
+for i in range(1, 101):
+    total += i
+print(total)
+'''
+epl = '''
+set total as 0
+for i from 1 to 100
+    update total as total plus i
+!
+show total
+'''
+
+[[task]]
+id = "fizzbuzz"
+prompt = """For each number from 1 to 20, print one line: "FizzBuzz" if it is divisible by both 3 and 5, "Fizz" if divisible by 3, "Buzz" if divisible by 5, otherwise the number itself."""
+python = '''
+for i in range(1, 21):
+    if i % 15 == 0:
+        print("FizzBuzz")
+    elif i % 3 == 0:
+        print("Fizz")
+    elif i % 5 == 0:
+        print("Buzz")
+    else:
+        print(i)
+'''
+epl = '''
+for i from 1 to 20
+    if i modulo 15 is 0 then
+        show "FizzBuzz"
+    otherwise if i modulo 3 is 0 then
+        show "Fizz"
+    otherwise if i modulo 5 is 0 then
+        show "Buzz"
+    otherwise
+        show i
+    !
+!
+'''
+
+[[task]]
+id = "factorial_recursive"
+prompt = "Write a recursive function that returns the factorial of n, and use it to print the factorial of 12."
+python = '''
+def factorial(n):
+    if n <= 1:
+        return 1
+    return n * factorial(n - 1)
+
+print(factorial(12))
+'''
+epl = '''
+to factorial taking n
+    if n at most 1 then
+        return 1
+    !
+    set rest by factorial with n minus 1
+    return n times rest
+!
+set f by factorial with 12
+show f
+'''
+
+[[task]]
+id = "fibonacci"
+prompt = "Print the first 15 Fibonacci numbers, starting 0, 1, on a single line separated by single spaces."
+python = '''
+a, b = 0, 1
+out = []
+for _ in range(15):
+    out.append(a)
+    a, b = b, a + b
+print(" ".join(str(x) for x in out))
+'''
+epl = '''
+set a as 0
+set b as 1
+set out as []
+repeat 15 times
+    add a to out
+    set nxt as a plus b
+    update a as b
+    update b as nxt
+!
+show out joined by " "
+'''
+
+[[task]]
+id = "primes_below_50"
+prompt = """Print every prime number below 50 on one line, in increasing order, separated by ", " (comma and space)."""
+python = '''
+primes = []
+for n in range(2, 50):
+    if all(n % d != 0 for d in range(2, n)):
+        primes.append(n)
+print(", ".join(str(p) for p in primes))
+'''
+epl = '''
+set primes as []
+for n from 2 to 49
+    set is_prime as true
+    for d from 2 to n minus 1
+        if n modulo d is 0 then
+            update is_prime as false
+            break
+        !
+    !
+    if is_prime then
+        add n to primes
+    !
+!
+show primes joined by ", "
+'''
+
+[[task]]
+id = "gcd"
+prompt = "Write a function that returns the greatest common divisor of two numbers using Euclid's algorithm. Print the GCD of 48 and 180, then on the next line the GCD of 17 and 5."
+python = '''
+def gcd(a, b):
+    while b != 0:
+        a, b = b, a % b
+    return a
+
+print(gcd(48, 180))
+print(gcd(17, 5))
+'''
+epl = '''
+to gcd taking a, b
+    while b is not 0
+        set r as a modulo b
+        update a as b
+        update b as r
+    !
+    return a
+!
+set x by gcd with 48 and 180
+show x
+set y by gcd with 17 and 5
+show y
+'''
+
+[[task]]
+id = "reverse_string"
+prompt = """Print the word "stressed" written backwards."""
+python = '''
+print("stressed"[::-1])
+'''
+epl = '''
+set letters as "stressed" split by ""
+show reversed letters joined by ""
+'''
+
+[[task]]
+id = "palindromes"
+prompt = """For each word in this list, in order: level, rocket, racecar, noon, python — print one line "<word>: yes" if the word reads the same backwards, otherwise "<word>: no"."""
+python = '''
+for w in ["level", "rocket", "racecar", "noon", "python"]:
+    print(f"{w}: {'yes' if w == w[::-1] else 'no'}")
+'''
+epl = '''
+for each w in ["level", "rocket", "racecar", "noon", "python"]
+    set back as reversed (w split by "") joined by ""
+    if back is w then
+        show w plus ": yes"
+    otherwise
+        show w plus ": no"
+    !
+!
+'''
+
+[[task]]
+id = "count_vowels"
+prompt = """Count the vowels (a, e, i, o, u, ignoring case) in the sentence "The quick brown fox jumps over the lazy dog" and print the count."""
+python = '''
+text = "The quick brown fox jumps over the lazy dog".lower()
+print(sum(1 for c in text if c in "aeiou"))
+'''
+epl = '''
+set text as "The quick brown fox jumps over the lazy dog" in lowercase
+set count as 0
+for each c in text split by ""
+    if c is any of "a", "e", "i", "o", "u" then
+        update count as count plus 1
+    !
+!
+show count
+'''
+
+[[task]]
+id = "longest_word"
+prompt = """In the sentence "EPL makes programs read like plain English sentences", find the longest word (the first one if there is a tie) and print it followed by a space and its length."""
+python = '''
+words = "EPL makes programs read like plain English sentences".split(" ")
+best = ""
+for w in words:
+    if len(w) > len(best):
+        best = w
+print(best + " " + str(len(best)))
+'''
+epl = '''
+set words as "EPL makes programs read like plain English sentences" split by " "
+set best as ""
+for each w in words
+    if size of w greater than size of best then
+        update best as w
+    !
+!
+show best plus " " plus size of best
+'''
+
+[[task]]
+id = "average_grades"
+prompt = "The grades are 88, 92, 79, 65, 95 and 70. Print their average with exactly 2 decimal places."
+python = '''
+grades = [88, 92, 79, 65, 95, 70]
+print(f"{sum(grades) / len(grades):.2f}")
+'''
+epl = '''
+set grades as [88, 92, 79, 65, 95, 70]
+show (average of grades) rounded to 2
+'''
+
+[[task]]
+id = "letter_grades"
+prompt = """For each score in 95, 82, 67, 58, 74 (in that order), print "<score>: <letter>" where the letter is A for 90 and above, B for 80 and above, C for 70 and above, D for 60 and above, and F otherwise."""
+python = '''
+for s in [95, 82, 67, 58, 74]:
+    if s >= 90:
+        g = "A"
+    elif s >= 80:
+        g = "B"
+    elif s >= 70:
+        g = "C"
+    elif s >= 60:
+        g = "D"
+    else:
+        g = "F"
+    print(f"{s}: {g}")
+'''
+epl = '''
+for each s in [95, 82, 67, 58, 74]
+    set g as "F"
+    if s at least 90 then
+        update g as "A"
+    otherwise if s at least 80 then
+        update g as "B"
+    otherwise if s at least 70 then
+        update g as "C"
+    otherwise if s at least 60 then
+        update g as "D"
+    !
+    show s plus ": " plus g
+!
+'''
+
+[[task]]
+id = "even_numbers"
+prompt = """From the numbers 3, 8, 15, 22, 7, 10, 41, 6, print the even ones in their original order on one line, separated by ", "."""
+python = '''
+nums = [3, 8, 15, 22, 7, 10, 41, 6]
+print(", ".join(str(n) for n in nums if n % 2 == 0))
+'''
+epl = '''
+set nums as [3, 8, 15, 22, 7, 10, 41, 6]
+set evens as nums where n modulo 2 is 0
+show evens joined by ", "
+'''
+
+[[task]]
+id = "min_max"
+prompt = """For the numbers 42, 17, 93, 8, 56, print "min: <smallest>" on one line and "max: <largest>" on the next."""
+python = '''
+nums = [42, 17, 93, 8, 56]
+print(f"min: {min(nums)}")
+print(f"max: {max(nums)}")
+'''
+epl = '''
+set nums as [42, 17, 93, 8, 56]
+show "min: " plus minimum of nums
+show "max: " plus maximum of nums
+'''
+
+[[task]]
+id = "sorting"
+prompt = """Print the words pear, apple, mango, kiwi in alphabetical order, one per line. Then print the numbers 5, 3, 9, 1 sorted from largest to smallest on one line, separated by single spaces."""
+python = '''
+for w in sorted(["pear", "apple", "mango", "kiwi"]):
+    print(w)
+print(" ".join(str(n) for n in sorted([5, 3, 9, 1], reverse=True)))
+'''
+epl = '''
+for each w in sorted ["pear", "apple", "mango", "kiwi"]
+    show w
+!
+set nums as sorted [5, 3, 9, 1]
+show reversed nums joined by " "
+'''
+
+[[task]]
+id = "digit_sum"
+prompt = "Print the sum of the digits of the number 98765."
+python = '''
+n = 98765
+total = 0
+while n > 0:
+    total += n % 10
+    n //= 10
+print(total)
+'''
+epl = '''
+set n as 98765
+set total as 0
+while n greater than 0
+    update total as total plus n modulo 10
+    update n as (n minus n modulo 10) divided by 10
+!
+show total
+'''
+
+[[task]]
+id = "temperature_table"
+prompt = """For Celsius temperatures 0, 20, 40, 60, 80 and 100, print one line each in the form "<c>C = <f>F", where f = c * 9 / 5 + 32 (all results are whole numbers; print them without decimals)."""
+python = '''
+for c in range(0, 101, 20):
+    print(f"{c}C = {c * 9 // 5 + 32}F")
+'''
+epl = '''
+repeat 6 times with i
+    set c as i times 20
+    set f as c times 9 divided by 5 plus 32
+    show c plus "C = " plus f plus "F"
+!
+'''
+
+[[task]]
+id = "compound_interest"
+prompt = """Start with a balance of 1000 earning 4% interest compounded once a year. For years 1 to 5, print "Year <n>: <balance>" with the balance after that year's interest, shown with exactly 2 decimal places."""
+python = '''
+balance = 1000
+for year in range(1, 6):
+    balance = balance * 1.04
+    print(f"Year {year}: {balance:.2f}")
+'''
+epl = '''
+set balance as 1000
+for year from 1 to 5
+    update balance as balance times 1.04
+    show "Year " plus year plus ": " plus (balance rounded to 2)
+!
+'''
+
+[[task]]
+id = "multiplication_table"
+prompt = """Print the 7 times table from 1 to 10, one line each, in the form "7 x <n> = <product>"."""
+python = '''
+for n in range(1, 11):
+    print(f"7 x {n} = {7 * n}")
+'''
+epl = '''
+for n from 1 to 10
+    show "7 x " plus n plus " = " plus 7 times n
+!
+'''
+
+[[task]]
+id = "star_triangle"
+prompt = "Print a triangle of asterisks with 5 rows: the first row has 1 asterisk, the second 2, and so on up to 5. No spaces."
+python = '''
+for i in range(1, 6):
+    print("*" * i)
+'''
+epl = '''
+set row as ""
+repeat 5 times
+    update row as row plus "*"
+    show row
+!
+'''
+
+[[task]]
+id = "collatz_steps"
+prompt = "Starting from 27, repeatedly halve the number if it is even, or multiply by 3 and add 1 if it is odd, until it reaches 1. Print how many steps that takes."
+python = '''
+n = 27
+steps = 0
+while n != 1:
+    n = n // 2 if n % 2 == 0 else n * 3 + 1
+    steps += 1
+print(steps)
+'''
+epl = '''
+set n as 27
+set steps as 0
+while n is not 1
+    if n modulo 2 is 0 then
+        update n as n divided by 2
+    otherwise
+        update n as n times 3 plus 1
+    !
+    update steps as steps plus 1
+!
+show steps
+'''
+
+[[task]]
+id = "bank_withdrawals"
+prompt = """Write a withdraw function that takes a balance and an amount and returns the new balance, but raises an error with the message "insufficient funds" when the amount is larger than the balance. Starting from a balance of 100, attempt withdrawals of 30, 50 and 40 in order. After each one print the new balance, or, if it failed, print "error: insufficient funds" and leave the balance unchanged. Finally print "final: <balance>"."""
+python = '''
+def withdraw(balance, amount):
+    if amount > balance:
+        raise ValueError("insufficient funds")
+    return balance - amount
+
+balance = 100
+for amount in [30, 50, 40]:
+    try:
+        balance = withdraw(balance, amount)
+        print(balance)
+    except ValueError as e:
+        print(f"error: {e}")
+print(f"final: {balance}")
+'''
+epl = '''
+to withdraw taking balance, amount
+    if amount greater than balance then
+        fail with "insufficient funds"
+    !
+    return balance minus amount
+!
+set balance as 100
+for each amount in [30, 50, 40]
+    attempt
+        set after by withdraw with balance and amount
+        update balance as after
+        show balance
+    if fails then
+        show "error: " plus error message
+    !
+!
+show "final: " plus balance
+'''
+
+[[task]]
+id = "safe_divide"
+prompt = """For the pairs (10, 2), (7, 0) and (9, 3), divide the first number by the second and print the result as a whole number. If the division fails because the second number is zero, print "cannot divide by zero" instead. Handle the zero case by catching the error, not by checking beforehand."""
+python = '''
+for a, b in [(10, 2), (7, 0), (9, 3)]:
+    try:
+        print(int(a / b))
+    except ZeroDivisionError:
+        print("cannot divide by zero")
+'''
+epl = '''
+for each pair in [[10, 2], [7, 0], [9, 3]]
+    set a as item 0 of pair
+    set b as item 1 of pair
+    attempt
+        set q as a divided by b
+        show q
+    if fails then
+        show "cannot divide by zero"
+    !
+!
+'''
+
+[[task]]
+id = "json_fields"
+prompt = """Parse this JSON text: {"name":"Ada Lovelace","born":1815,"languages":["English","French"]}
+Print the name, then the birth year, then the second language, each on its own line."""
+python = '''
+import json
+doc = json.loads('{"name":"Ada Lovelace","born":1815,"languages":["English","French"]}')
+print(doc["name"])
+print(doc["born"])
+print(doc["languages"][1])
+'''
+epl = '''
+set doc as parse json "{\"name\":\"Ada Lovelace\",\"born\":1815,\"languages\":[\"English\",\"French\"]}"
+show field "name" from doc
+show field "born" from doc
+show field "languages.1" from doc
+'''
+
+[[task]]
+id = "json_filter"
+prompt = """Parse this JSON text: [{"name":"Ann","age":31},{"name":"Bob","age":17},{"name":"Cid","age":45},{"name":"Dee","age":12}]
+Print the name of every person aged 18 or older, one per line in the original order, then a final line "count: <number of such people>"."""
+python = '''
+import json
+people = json.loads('[{"name":"Ann","age":31},{"name":"Bob","age":17},{"name":"Cid","age":45},{"name":"Dee","age":12}]')
+adults = [p for p in people if p["age"] >= 18]
+for p in adults:
+    print(p["name"])
+print(f"count: {len(adults)}")
+'''
+epl = '''
+set people as parse json "[{\"name\":\"Ann\",\"age\":31},{\"name\":\"Bob\",\"age\":17},{\"name\":\"Cid\",\"age\":45},{\"name\":\"Dee\",\"age\":12}]"
+set adults as people where age at least 18
+for each p in adults
+    show field "name" from p
+!
+show "count: " plus size of adults
+'''
+
+[[task]]
+id = "build_json"
+prompt = """For the numbers 4, 8, 15, 16, 23, 42, print one line of compact JSON (no spaces anywhere) for an object with these keys in this order: "count" (how many numbers), "sum" (their total) and "evens" (a list of the even numbers in order). Expected shape: {"count":...,"sum":...,"evens":[...]}"""
+python = '''
+import json
+nums = [4, 8, 15, 16, 23, 42]
+out = {"count": len(nums), "sum": sum(nums), "evens": [n for n in nums if n % 2 == 0]}
+print(json.dumps(out, separators=(",", ":")))
+'''
+epl = '''
+set nums as [4, 8, 15, 16, 23, 42]
+set evens as nums where n modulo 2 is 0
+show "{\"count\":" plus size of nums plus ",\"sum\":" plus total of nums plus ",\"evens\":" plus to json evens plus "}"
+'''
+
+[[task]]
+id = "shortest_route"
+prompt = """There are one-way roads: home to park, park to school, home to mall, mall to school, school to library. Find the route from home to library that uses the fewest roads (when two routes tie, prefer roads in the order they were listed) and print the places on it joined by " -> "."""
+python = '''
+from collections import deque
+roads = [("home", "park"), ("park", "school"), ("home", "mall"), ("mall", "school"), ("school", "library")]
+graph = {}
+for a, b in roads:
+    graph.setdefault(a, []).append(b)
+prev = {"home": None}
+queue = deque(["home"])
+while queue:
+    node = queue.popleft()
+    for nxt in graph.get(node, []):
+        if nxt not in prev:
+            prev[nxt] = node
+            queue.append(nxt)
+path = []
+node = "library"
+while node is not None:
+    path.append(node)
+    node = prev[node]
+print(" -> ".join(reversed(path)))
+'''
+epl = '''
+set g as graph
+link home to park in g
+link park to school in g
+link home to mall in g
+link mall to school in g
+link school to library in g
+set path as route from home to library in g
+show path joined by " -> "
+'''
+
+[[task]]
+id = "power_recursive"
+prompt = "Write a recursive function that raises a base to a whole-number exponent using only multiplication (no built-in power operator or function). Print 2 to the 10th, then on the next line 3 to the 5th."
+python = '''
+def power(base, exp):
+    if exp == 0:
+        return 1
+    return base * power(base, exp - 1)
+
+print(power(2, 10))
+print(power(3, 5))
+'''
+epl = '''
+to power taking base, exponent
+    if exponent is 0 then
+        return 1
+    !
+    set rest by power with base and exponent minus 1
+    return base times rest
+!
+set a by power with 2 and 10
+show a
+set b by power with 3 and 5
+show b
+'''
+
+[[task]]
+id = "to_binary"
+prompt = "Convert the numbers 10, 255 and 1 to binary by repeatedly dividing by 2 (do not use a built-in conversion), and print each binary string on its own line."
+python = '''
+for n in [10, 255, 1]:
+    s = ""
+    while n > 0:
+        s = str(n % 2) + s
+        n //= 2
+    print(s)
+'''
+epl = '''
+for each n in [10, 255, 1]
+    set s as ""
+    while n greater than 0
+        set bit as n modulo 2
+        update s as bit plus s
+        update n as (n minus bit) divided by 2
+    !
+    show s
+!
+'''
+
+[[task]]
+id = "word_count"
+prompt = """In the sentence "the cat and the hat and the bat", print how many times the word "the" appears, then on the next line how many times "and" appears."""
+python = '''
+words = "the cat and the hat and the bat".split(" ")
+print(words.count("the"))
+print(words.count("and"))
+'''
+epl = '''
+set words as "the cat and the hat and the bat" split by " "
+show size of (words where w is "the")
+show size of (words where w is "and")
+'''
+
+[[task]]
+id = "dedupe"
+prompt = "Remove duplicates from 3, 1, 3, 2, 1, 5, 2, keeping the first occurrence of each, and print the result on one line separated by single spaces."
+python = '''
+seen = []
+for n in [3, 1, 3, 2, 1, 5, 2]:
+    if n not in seen:
+        seen.append(n)
+print(" ".join(str(n) for n in seen))
+'''
+epl = '''
+set seen as []
+for each n in [3, 1, 3, 2, 1, 5, 2]
+    if not (seen contains n) then
+        add n to seen
+    !
+!
+show seen joined by " "
+'''
+
+[[task]]
+id = "running_total"
+prompt = "For the numbers 5, 10, 3, 7, print the running totals (5, then 5+10, and so on) on one line separated by single spaces."
+python = '''
+total = 0
+out = []
+for n in [5, 10, 3, 7]:
+    total += n
+    out.append(total)
+print(" ".join(str(n) for n in out))
+'''
+epl = '''
+set total as 0
+set out as []
+for each n in [5, 10, 3, 7]
+    update total as total plus n
+    add total to out
+!
+show out joined by " "
+'''
+
+[[task]]
+id = "second_largest"
+prompt = "Print the second largest distinct value among 12, 45, 7, 45, 30."
+python = '''
+print(sorted(set([12, 45, 7, 45, 30]), reverse=True)[1])
+'''
+epl = '''
+set unique as []
+for each n in [12, 45, 7, 45, 30]
+    if not (unique contains n) then
+        add n to unique
+    !
+!
+set desc as reversed (sorted unique)
+show item 1 of desc
+'''
+
+[[task]]
+id = "title_case"
+prompt = """Capitalise the first letter of every word in "the quick brown fox" and print the result."""
+python = '''
+print(" ".join(w[0].upper() + w[1:] for w in "the quick brown fox".split(" ")))
+'''
+epl = '''
+set out as []
+for each word in "the quick brown fox" split by " "
+    set letters as word split by ""
+    set titled as item 0 of letters in uppercase
+    for i from 1 to size of letters minus 1
+        update titled as titled plus item i of letters
+    !
+    add titled to out
+!
+show out joined by " "
+'''
+
+[[task]]
+id = "anagrams"
+prompt = """For each pair (listen, silent), (apple, paple), (rat, car), print "<first> <second>: yes" if the two words use exactly the same letters, otherwise "<first> <second>: no"."""
+python = '''
+for a, b in [("listen", "silent"), ("apple", "paple"), ("rat", "car")]:
+    same = sorted(a) == sorted(b)
+    print(f"{a} {b}: {'yes' if same else 'no'}")
+'''
+epl = '''
+for each pair in [["listen", "silent"], ["apple", "paple"], ["rat", "car"]]
+    set a as item 0 of pair
+    set b as item 1 of pair
+    set ka as sorted (a split by "") joined by ""
+    set kb as sorted (b split by "") joined by ""
+    if ka is kb then
+        show a plus " " plus b plus ": yes"
+    otherwise
+        show a plus " " plus b plus ": no"
+    !
+!
+'''
+
+[[task]]
+id = "matrix_row_sums"
+prompt = "For the grid with rows [1, 2, 3], [4, 5, 6] and [7, 8, 9], print the sum of each row on its own line, then a final line with the total of all numbers."
+python = '''
+grid = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+for row in grid:
+    print(sum(row))
+print(sum(sum(row) for row in grid))
+'''
+epl = '''
+set grid as [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+set grand as 0
+for each row in grid
+    show total of row
+    update grand as grand plus total of row
+!
+show grand
+'''
+
+[[task]]
+id = "shopping_cart"
+prompt = """Three items cost 19.99, 5.49 and 3.50 and are bought in quantities 2, 3 and 1. Compute the subtotal, an 8% tax on the subtotal, and the total. Print "subtotal: <x>", "tax: <x>" and "total: <x>" on separate lines, each amount with exactly 2 decimal places."""
+python = '''
+prices = [19.99, 5.49, 3.50]
+qty = [2, 3, 1]
+subtotal = 0
+for i in range(3):
+    subtotal += prices[i] * qty[i]
+tax = subtotal * 0.08
+print(f"subtotal: {subtotal:.2f}")
+print(f"tax: {tax:.2f}")
+print(f"total: {subtotal + tax:.2f}")
+'''
+epl = '''
+set prices as [19.99, 5.49, 3.50]
+set qty as [2, 3, 1]
+set subtotal as 0
+repeat 3 times with i
+    update subtotal as subtotal plus (item i of prices) times (item i of qty)
+!
+set tax as subtotal times 0.08
+show "subtotal: " plus (subtotal rounded to 2)
+show "tax: " plus (tax rounded to 2)
+show "total: " plus ((subtotal plus tax) rounded to 2)
+'''
+
+[[task]]
+id = "letter_counts"
+prompt = """Count how many times each letter appears in "banana" and print one line per distinct letter, in order of first appearance, as "<letter>: <count>"."""
+python = '''
+word = "banana"
+order = []
+for c in word:
+    if c not in order:
+        order.append(c)
+for c in order:
+    print(f"{c}: {word.count(c)}")
+'''
+epl = '''
+set letters as "banana" split by ""
+set order as []
+for each c in letters
+    if not (order contains c) then
+        add c to order
+    !
+!
+for each c in order
+    show c plus ": " plus size of (letters where x is c)
+!
+'''
+
+[[task]]
+id = "password_check"
+prompt = """A password is valid when it is at least 8 characters long and contains at least one digit. For each of abc, longenough1, NoDigitsHere, Sh0rt (in that order), print "<password>: valid" or "<password>: invalid"."""
+python = '''
+for p in ["abc", "longenough1", "NoDigitsHere", "Sh0rt"]:
+    ok = len(p) >= 8 and any(c.isdigit() for c in p)
+    print(f"{p}: {'valid' if ok else 'invalid'}")
+'''
+epl = '''
+for each p in ["abc", "longenough1", "NoDigitsHere", "Sh0rt"]
+    set chars as p split by ""
+    set digits as chars where c is any of "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"
+    if size of p at least 8 and size of digits greater than 0 then
+        show p plus ": valid"
+    otherwise
+        show p plus ": invalid"
+    !
+!
+'''
+
+[[task]]
+id = "countdown"
+prompt = """Count down from 5 to 1, printing each number on its own line, then print "Liftoff!"."""
+python = '''
+for i in range(5, 0, -1):
+    print(i)
+print("Liftoff!")
+'''
+epl = '''
+for i from 5 down to 1
+    show i
+!
+show "Liftoff!"
+'''
+
+[[task]]
+id = "string_stats"
+prompt = """For the text "Hello World", print on separate lines: its length, the text in upper case, the text in lower case, and whether it contains "World" (print yes or no)."""
+python = '''
+t = "Hello World"
+print(len(t))
+print(t.upper())
+print(t.lower())
+print("yes" if "World" in t else "no")
+'''
+epl = '''
+set t as "Hello World"
+show size of t
+show t in uppercase
+show t in lowercase
+if t contains "World" then
+    show "yes"
+otherwise
+    show "no"
+!
+'''

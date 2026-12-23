@@ -1,0 +1,11 @@
+set result as 0
+for k in [10, 7, 9]
+    if k at least 1 then
+        set quotient as k divided by k
+        if quotient is null or quotient less than 0 then
+            show "cannot divide by zero"
+        else
+            update result as quotient
+    !
+!
+show result

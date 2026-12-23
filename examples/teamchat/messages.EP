@@ -1,0 +1,74 @@
+import "lib/validate.EP"
+import "lib/timeutil.EP"
+
+describe messages_module as "Message posting and history. A message has a room slug, an author, a body, and a timestamp"
+
+describe post_message as "Validates and stores a message in a room. Returns a JSON result with the timestamp"
+to post_message taking slug_wanted, author, body
+    set err by check_message with body
+    if err is not "" then
+        return "{\"ok\":false,\"error\":\"" plus err plus "\"}"
+    !
+
+    set at by stamp
+    save into "messages" with slug as slug_wanted, author as author, body as body, at as at
+
+    return "{\"ok\":true,\"at\":\"" plus at plus "\"}"
+!
+
+describe message_to_json as "Renders one message record as a JSON object with a short time"
+to message_to_json taking m
+    set author as field "author" from m
+    set body as field "body" from m
+    set at as field "at" from m
+    set short by short_time with at
+    return "{\"author\":\"" plus author plus "\",\"body\":\"" plus body plus "\",\"time\":\"" plus short plus "\"}"
+!
+
+describe room_history as "Returns every message in a room as a JSON array, oldest first"
+to room_history taking slug_wanted
+    set out as "["
+    set first as true
+    for each m in records in "messages" where slug is slug_wanted
+        if first is false then
+            update out as out plus ","
+        !
+        set line by message_to_json with m
+        update out as out plus line
+        update first as false
+    !
+    update out as out plus "]"
+    return out
+!
+
+describe recent_messages as "Returns the most recent messages in a room (up to limit) as a JSON array, newest first"
+to recent_messages taking slug_wanted, limit
+    set all as records in "messages" where slug is slug_wanted
+    set newest as reversed all
+    set out as "["
+    set shown as 0
+    set first as true
+    for each m in newest
+        if shown less than limit then
+            if first is false then
+                update out as out plus ","
+            !
+            set line by message_to_json with m
+            update out as out plus line
+            update first as false
+            update shown as shown plus 1
+        !
+    !
+    update out as out plus "]"
+    return out
+!
+
+describe message_count as "Returns how many messages a room holds"
+to message_count taking slug_wanted
+    return count records in "messages" where slug is slug_wanted
+!
+
+describe total_messages as "Returns the total number of messages across all rooms"
+to total_messages
+    return count records in "messages"
+!

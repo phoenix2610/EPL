@@ -1,0 +1,7 @@
+set count as 0
+for each word in "the cat and the hat and the bat"
+    if word is "the" then
+        update count as count plus 1
+    !
+show count
+show count of "and"

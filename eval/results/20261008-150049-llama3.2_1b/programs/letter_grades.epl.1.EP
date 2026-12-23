@@ -1,0 +1,13 @@
+set scores as [95, 82, 67, 58, 74]
+for each score in scores
+    if score at least 90 then
+        show "<score>: A"
+    elif score at least 80 then
+        show "<score>: B"
+    elif score at least 70 then
+        show "<score>: C"
+    elif score at least 60 then
+        show "<score>: D"
+    else
+        show "<score>: F"
+    !

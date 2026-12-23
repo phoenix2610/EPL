@@ -1,0 +1,5 @@
+set balance as 1000
+for i from 1 to 5
+    update balance as balance plus 4% of balance
+    show Year " " plus i ": " plus balance
+show balance

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TeamChat</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+  </style>
+</head>
+<body>
+<!-- Custom Cursor -->
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="ring"></div>
+<div class="epl-page">
+  <p><style>.tc-wrap{display:grid;grid-template-columns:220px 1fr;gap:1rem;height:70vh;}</style></p>
+  <p><style>.tc-rooms{background:#0d0d0d;border:1px solid #222;border-radius:12px;padding:1rem;overflow:auto;}</style></p>
+  <p><style>.tc-room{padding:0.6rem;border-radius:8px;color:#ccc;cursor:pointer;}</style></p>
+  <p><style>.tc-room:hover{background:#1a1a1a;}</style></p>
+  <p><style>.tc-main{display:flex;flex-direction:column;background:#0d0d0d;border:1px solid #222;border-radius:12px;}</style></p>
+  <p><style>.tc-log{flex:1;overflow:auto;padding:1rem;}</style></p>
+  <p><style>.tc-line{margin:0.4rem 0;color:#ddd;}</style></p>
+  <p><style>.tc-line b{color:#fff;}</style></p>
+  <p><style>.tc-line .t{color:#666;font-size:0.8rem;margin-left:0.5rem;}</style></p>
+  <p><style>.tc-compose{display:flex;gap:0.5rem;padding:1rem;border-top:1px solid #222;}</style></p>
+  <p><style>.tc-compose input{flex:1;padding:0.8rem;background:#0a0a0a;border:1px solid #333;border-radius:8px;color:#fff;}</style></p>
+  <p><style>.tc-compose button{padding:0.8rem 1.2rem;background:#fff;color:#000;border:none;border-radius:8px;font-weight:600;cursor:pointer;}</style></p>
+  <h1>TeamChat</h1>
+  <p>Connected to your workspace.</p>
+  <p><div class='tc-wrap'></p>
+  <p><div class='tc-rooms' id='tc-rooms'></div></p>
+  <p><div class='tc-main'></p>
+  <p><div class='tc-log' id='tc-log'></div></p>
+  <p><div class='tc-compose'><input id='tc-input' placeholder='Message #general' /><button onclick='tcSend()'>Send</button></div></p>
+  <p></div></div></p>
+  <p><script>let tcSlug='general';let tcTok=localStorage.tcToken||'';</p>
+  <p>async function api(b){b.token=tcTok;return fetch('/api',{method:'POST',body:JSON.stringify(b)}).then(x=>x.json()).catch(()=>({ok:false}));}</p>
+  <p>async function tcRooms(){let r=await api({action:'list_rooms'});let el=document.getElementById('tc-rooms');el.innerHTML='';(r.rooms||[]).forEach(rm=>{let d=document.createElement('div');d.className='tc-room';d.textContent='# '+rm.name;d.onclick=()=>{tcSlug=rm.slug;tc_input.placeholder='Message #'+rm.name;tcLoad();};el.appendChild(d);});}</p>
+  <p>async function tcLoad(){let r=await api({action:'history',slug:tcSlug});let log=document.getElementById('tc-log');log.innerHTML='';(r.messages||[]).forEach(m=>{let d=document.createElement('div');d.className='tc-line';d.innerHTML='<b>'+m.author+'</b> '+m.body+'<span class=t>'+m.time+'</span>';log.appendChild(d);});log.scrollTop=log.scrollHeight;}</p>
+  <p>async function tcSend(){let b=tc_input.value.trim();if(!b)return;await api({action:'post_message',slug:tcSlug,body:b});tc_input.value='';tcLoad();}</p>
+  <p>tcRooms();tcLoad();setInterval(tcLoad,3000);</p>
+  <p></script></p>
+</div>
+<script>
+
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+set total as 0
+for i from 1 to 100
+    if i is a number then
+        add i to total
+!
+show total

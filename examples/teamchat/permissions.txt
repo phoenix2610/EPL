@@ -1,0 +1,4 @@
+# TeamChat permissions — edited by the operator, never by the program.
+# Everything in this folder (including the .epdata database) is allowed by
+# default. The server also listens on a Unix socket in /tmp:
+allow sockets in /tmp

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TeamChat — Control Room</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+  </style>
+</head>
+<body>
+<!-- Custom Cursor -->
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="ring"></div>
+<div class="epl-page">
+  <h1>TeamChat — Control Room</h1>
+  <p>Live operational metrics, read directly from the .EPDB store.</p>
+  <hr>
+  <div class="epl-section">
+    <h3>At a glance</h3>
+    <div class="epl-row">
+      <div class="epl-stat"><div class="epl-stat-label">Members</div><div class="epl-stat-value">2</div></div>
+      <div class="epl-stat"><div class="epl-stat-label">Rooms</div><div class="epl-stat-value">2</div></div>
+      <div class="epl-stat"><div class="epl-stat-label">Messages</div><div class="epl-stat-value">3</div></div>
+      <div class="epl-stat"><div class="epl-stat-label">Active sessions</div><div class="epl-stat-value">2</div></div>
+    </div>
+  </div>
+  <div class="epl-section">
+    <h3>Health</h3>
+    <p>All backend modules (auth, rooms, messages, presence) route through server.EP over a Unix socket.</p>
+    <div class="epl-report">
+      <h3>Message distribution</h3>
+      <div class="epl-report-row"><span>Count</span><span>1</span></div>
+      <div class="epl-report-row"><span>Total</span><span>0</span></div>
+      <div class="epl-report-row"><span>Average</span><span>0</span></div>
+      <div class="epl-report-row"><span>Maximum</span><span>0</span></div>
+      <div class="epl-report-row"><span>Minimum</span><span>0</span></div>
+    </div>
+  </div>
+  <div class="epl-section">
+    <h3>About</h3>
+    <p>Full-stack EPL: .EP backend logic, .EPDB persistence, .EPF presentation — one language, one mental model.</p>
+  </div>
+</div>
+<script>
+
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+set fib as empty record
+for i from 0 to 14
+    update fib at least 2 with fib plus 1
+    if fib at most 100 then
+        show fib
+!

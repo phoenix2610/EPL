@@ -1,0 +1,5 @@
+set c as 0
+for i from 1 to 6
+    set f by add with c times 4 and 2
+    show c "C = " plus f "F"
+!

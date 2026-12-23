@@ -1,0 +1,9 @@
+set factorial as function(n)
+    if n at least 0 then
+        return n times factorial with (n minus 1)
+    !
+    else
+        return 1
+!
+
+print factorial of 12

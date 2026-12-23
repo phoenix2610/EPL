@@ -1,0 +1,5 @@
+set table as empty list
+for i from 1 to 10
+    set product as 7 times i
+    show product as "7 x " plus i
+!

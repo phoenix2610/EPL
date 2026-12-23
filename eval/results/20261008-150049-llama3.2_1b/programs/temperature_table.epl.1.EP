@@ -1,0 +1,23 @@
+set c as 0
+for i from 1 to 6
+    set f by add with c times 4 and 2
+    show "C = " plus f
+!
+set d as 20
+for i from 1 to 5
+    set f by add with d times 3 and 1
+    show "F = " plus f
+!
+set e as 40
+for i from 1 to 4
+    set f by add with e times 2 and 2
+    show "F = " plus f
+!
+set f as 60
+show "F = " plus f
+!
+set g as 80
+show "F = " plus g
+!
+set h as 100
+show "F = " plus h

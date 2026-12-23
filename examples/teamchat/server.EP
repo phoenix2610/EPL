@@ -1,0 +1,103 @@
+import "auth.EP"
+import "rooms.EP"
+import "messages.EP"
+import "presence.EP"
+
+describe server_module as "JSON request router for TeamChat. Dispatches actions to auth, rooms, messages and presence, enforcing sessions on protected actions"
+
+describe deny as "Builds a standard JSON error reply"
+to deny taking reason
+    return "{\"ok\":false,\"error\":\"" plus reason plus "\"}"
+!
+
+describe handle_request as "Routes one JSON request to a module and returns its JSON reply. Public: register, login, list_rooms, history, recent, online. Protected (need token): logout, whoami, create_room, join_room, post_message, presence"
+to handle_request taking request
+    set req as parse json request
+    set action as field "action" from req
+
+    if action is "register" then
+        set u as field "username" from req
+        set e as field "email" from req
+        set p as field "password" from req
+        set r by register with u and e and p
+        return r
+    !
+    if action is "login" then
+        set u as field "username" from req
+        set p as field "password" from req
+        set r by login with u and p
+        return r
+    !
+    if action is "list_rooms" then
+        set r by rooms_json
+        return "{\"ok\":true,\"rooms\":" plus r plus "}"
+    !
+    if action is "history" then
+        set s as field "slug" from req
+        set r by room_history with s
+        return "{\"ok\":true,\"messages\":" plus r plus "}"
+    !
+    if action is "recent" then
+        set s as field "slug" from req
+        set lim as field "limit" from req
+        set r by recent_messages with s and lim
+        return "{\"ok\":true,\"messages\":" plus r plus "}"
+    !
+    if action is "online" then
+        set r by online_json with ""
+        return "{\"ok\":true,\"online\":" plus r plus "}"
+    !
+
+    set token as ""
+    attempt
+        set token as field "token" from req
+    if fails then
+    !
+    set who by whoami with token
+    if who is "" then
+        set d by deny with "not authenticated"
+        return d
+    !
+
+    if action is "whoami" then
+        return "{\"ok\":true,\"username\":\"" plus who plus "\"}"
+    !
+    if action is "logout" then
+        set r by logout with token
+        return r
+    !
+    if action is "create_room" then
+        set nm as field "name" from req
+        set r by create_room with nm and who
+        return r
+    !
+    if action is "join_room" then
+        set s as field "slug" from req
+        set r by join_room with s and who
+        return r
+    !
+    if action is "post_message" then
+        set s as field "slug" from req
+        set b as field "body" from req
+        set member by is_member with s and who
+        if member is false then
+            set d by deny with "join the room before posting"
+            return d
+        !
+        set r by post_message with s and who and b
+        return r
+    !
+    if action is "go_online" then
+        set r by go_online with who
+        return r
+    !
+    if action is "go_offline" then
+        set r by go_offline with who
+        return r
+    !
+
+    set d by deny with "unknown action"
+    return d
+!
+
+serve on socket "/tmp/teamchat.sock" using handle_request

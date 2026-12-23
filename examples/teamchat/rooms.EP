@@ -1,0 +1,106 @@
+import "lib/validate.EP"
+import "lib/text.EP"
+import "lib/timeutil.EP"
+
+describe rooms_module as "Room lifecycle: create, list, join, and membership queries. A room has a slug (id), display name, owner, and creation time"
+
+describe room_exists as "True when a room with the given slug exists"
+to room_exists taking slug_wanted
+    set n as count records in "rooms" where slug is slug_wanted
+    if n greater than 0 then
+        return true
+    !
+    return false
+!
+
+describe find_room as "Returns the room record for a slug, or null when absent"
+to find_room taking slug_wanted
+    set matches as records in "rooms" where slug is slug_wanted
+    set n as size of matches
+    if n greater than 0 then
+        return item 0 of matches
+    !
+    return null
+!
+
+describe create_room as "Creates a room from a display name and owner. Validates the name, derives a slug, rejects duplicates, and returns a JSON result"
+to create_room taking name, owner
+    set err by check_room_name with name
+    if err is not "" then
+        return "{\"ok\":false,\"error\":\"" plus err plus "\"}"
+    !
+
+    set the_slug by slug with name
+    set exists by room_exists with the_slug
+    if exists is true then
+        return "{\"ok\":false,\"error\":\"a room with that name already exists\"}"
+    !
+
+    set created by stamp
+    save into "rooms" with slug as the_slug, name as name, owner as owner, created as created
+
+    return "{\"ok\":true,\"slug\":\"" plus the_slug plus "\",\"name\":\"" plus name plus "\"}"
+!
+
+describe rooms_json as "Returns every room as a JSON array — slug, name, and owner"
+to rooms_json
+    set out as "["
+    set first as true
+    for each r in records in "rooms"
+        if first is false then
+            update out as out plus ","
+        !
+        set s as field "slug" from r
+        set nm as field "name" from r
+        set ow as field "owner" from r
+        update out as out plus "{\"slug\":\"" plus s plus "\",\"name\":\"" plus nm plus "\",\"owner\":\"" plus ow plus "\"}"
+        update first as false
+    !
+    update out as out plus "]"
+    return out
+!
+
+describe is_member as "True when a user has joined a room"
+to is_member taking slug_wanted, user_wanted
+    set n as count records in "memberships" where slug is slug_wanted
+    if n is 0 then
+        return false
+    !
+    set mine as records in "memberships" where slug is slug_wanted
+    set found as false
+    for each m in mine
+        set u as field "username" from m
+        if u is user_wanted then
+            update found as true
+        !
+    !
+    return found
+!
+
+describe join_room as "Adds a user to a room if the room exists and they are not already a member. Returns a JSON result"
+to join_room taking slug_wanted, username
+    set exists by room_exists with slug_wanted
+    if exists is false then
+        return "{\"ok\":false,\"error\":\"no such room\"}"
+    !
+
+    set already by is_member with slug_wanted and username
+    if already is true then
+        return "{\"ok\":true,\"note\":\"already a member\"}"
+    !
+
+    set joined by stamp
+    save into "memberships" with slug as slug_wanted, username as username, joined as joined
+
+    return "{\"ok\":true,\"slug\":\"" plus slug_wanted plus "\",\"username\":\"" plus username plus "\"}"
+!
+
+describe member_count as "Returns how many members a room has"
+to member_count taking slug_wanted
+    return count records in "memberships" where slug is slug_wanted
+!
+
+describe room_count as "Returns the total number of rooms"
+to room_count
+    return count records in "rooms"
+!

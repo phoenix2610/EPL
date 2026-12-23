@@ -1,0 +1,5 @@
+import "lib/text.EP"
+set gcd1 as empty record
+for each x in [48, 180]
+    set gcd2 by f(x) with x
+show gcd1 is empty or gcd1 field "gcd" equals gcd2

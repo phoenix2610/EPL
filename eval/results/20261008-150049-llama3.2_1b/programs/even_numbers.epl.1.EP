@@ -1,0 +1,5 @@
+set evens as [3, 8, 22, 10]
+for each e in evens
+    if e is even then
+        show e
+    !

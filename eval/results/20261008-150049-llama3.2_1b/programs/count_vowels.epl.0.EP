@@ -1,0 +1,7 @@
+set sentence as "The quick brown fox jumps over the lazy dog"
+for each c in sentence
+    if c is a vowel then
+        update count by 1
+    !
+end for
+show count

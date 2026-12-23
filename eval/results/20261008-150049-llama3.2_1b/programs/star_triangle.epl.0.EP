@@ -1,0 +1,4 @@
+set n as 0
+for i from 1 to 5
+    update n as n plus 1
+show item 0 of [1] times n

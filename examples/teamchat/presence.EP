@@ -1,0 +1,55 @@
+import "lib/timeutil.EP"
+
+describe presence_module as "Online/offline presence tracking. One row per user holding their status and last-seen time"
+
+describe set_status as "Sets a user's presence to the given status (online/away/offline), replacing any previous row"
+to set_status taking who, status
+    delete from "presence" where username is who
+    set seen by stamp
+    save into "presence" with username as who, status as status, seen as seen
+    return "{\"ok\":true,\"status\":\"" plus status plus "\"}"
+!
+
+describe go_online as "Marks a user online"
+to go_online taking username
+    set r by set_status with username and "online"
+    return r
+!
+
+describe go_offline as "Marks a user offline"
+to go_offline taking username
+    set r by set_status with username and "offline"
+    return r
+!
+
+describe status_of as "Returns a user's current status, defaulting to offline when unknown"
+to status_of taking who
+    set matches as records in "presence" where username is who
+    set n as size of matches
+    if n greater than 0 then
+        set row as item 0 of matches
+        return field "status" from row
+    !
+    return "offline"
+!
+
+describe online_json as "Returns the usernames currently online as a JSON array"
+to online_json taking nothing
+    set out as "["
+    set first as true
+    for each p in records in "presence" where status is "online"
+        set u as field "username" from p
+        if first is false then
+            update out as out plus ","
+        !
+        update out as out plus "\"" plus u plus "\""
+        update first as false
+    !
+    update out as out plus "]"
+    return out
+!
+
+describe online_count as "Returns how many users are currently online"
+to online_count taking nothing
+    return count records in "presence" where status is "online"
+!

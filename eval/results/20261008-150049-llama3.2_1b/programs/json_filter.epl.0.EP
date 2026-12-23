@@ -1,0 +1,9 @@
+import "lib/text.EP"
+set names as empty record
+for each x in [Ann, Bob, Cid, Dee]
+    if age at least 18 and x upper() is Ann or x upper() is Bob or x upper() is Cid or x upper() is Dee then
+        update names as field "name" of names as x
+    !
+set count as size of names
+show names
+show count: <size of names>

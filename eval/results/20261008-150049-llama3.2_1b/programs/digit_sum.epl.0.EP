@@ -1,0 +1,4 @@
+set total as 0
+for each digit in "98765"
+    update total as total plus digit
+show total

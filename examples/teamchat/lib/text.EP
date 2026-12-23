@@ -1,0 +1,67 @@
+describe text_library as "String helpers — cleaning, casing, slugs, and word counting used across TeamChat"
+
+describe clean as "Trims surrounding whitespace from a string and returns it"
+to clean taking s
+    return s trimmed
+!
+
+describe is_blank as "True when a string is empty or only whitespace"
+to is_blank taking s
+    set t as s trimmed
+    if t is "" then
+        return true
+    !
+    return false
+!
+
+describe lower as "Returns the lowercase form of a string"
+to lower taking s
+    return s in lowercase
+!
+
+describe shout as "Returns the uppercase form of a string"
+to shout taking s
+    return s in uppercase
+!
+
+describe slug as "Turns a display name into a url-safe slug: lowercase with dashes for spaces"
+to slug taking s
+    set low as s in lowercase
+    set trimmed_low as low trimmed
+    set dashed as trimmed_low with " " replaced by "-"
+    return dashed
+!
+
+describe word_count as "Counts whitespace-separated words in a string"
+to word_count taking s
+    set t as s trimmed
+    if t is "" then
+        return 0
+    !
+    set parts as t split by " "
+    return size of parts
+!
+
+describe char_count as "Returns the number of characters in a string"
+to char_count taking s
+    return length of s
+!
+
+describe first_part as "Returns the portion of a string before the given separator"
+to first_part taking s, sep
+    set parts as s split by sep
+    return item 0 of parts
+!
+
+describe last_part as "Returns the portion of a string after the given separator"
+to last_part taking s, sep
+    set parts as s split by sep
+    set n as size of parts
+    set idx as n minus 1
+    return item idx of parts
+!
+
+describe pad_label as "Appends a colon and space, for consistent label formatting"
+to pad_label taking label
+    return label plus ": "
+!

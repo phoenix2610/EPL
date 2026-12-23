@@ -1,0 +1,2 @@
+set greeting as "Hello, World!"
+show greeting

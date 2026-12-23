@@ -1,0 +1,6 @@
+set primes as empty list
+for each x from 2 to 49
+    if is prime(x) then
+        update primes with item x of primes as x
+end for ! 
+show primes

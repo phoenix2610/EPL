@@ -1,0 +1,28 @@
+set balance as 100
+while true do
+    set amount as 30
+    try
+        update balance as balance minus amount
+        show balance
+    except error message "insufficient funds"
+    if balance is less than 0 then
+        break
+    !
+    set amount as 50
+    try
+        update balance as balance minus amount
+        show balance
+    except error message "insufficient funds"
+    if balance is less than 0 then
+        break
+    !
+    set amount as 40
+    try
+        update balance as balance minus amount
+        show balance
+    except error message "insufficient funds"
+    if balance is less than 0 then
+        break
+    !
+    print "final: " plus balance
+end

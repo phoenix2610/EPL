@@ -1,0 +1,105 @@
+import "lib/validate.EP"
+import "lib/crypto.EP"
+import "lib/timeutil.EP"
+
+describe auth_module as "Account lifecycle: register, login, session verification, and logout. Persists to users and sessions, hashes passwords with a per-user salt"
+
+describe user_exists as "True when a username is already registered"
+to user_exists taking wanted
+    set n as count records in "users" where username is wanted
+    if n greater than 0 then
+        return true
+    !
+    return false
+!
+
+describe find_user as "Returns the user record for a username, or null when absent"
+to find_user taking wanted
+    set matches as records in "users" where username is wanted
+    set n as size of matches
+    if n greater than 0 then
+        return item 0 of matches
+    !
+    return null
+!
+
+describe register as "Registers a new account. Validates input, rejects duplicates, stores a salted hash, and returns a JSON result"
+to register taking username, email, password
+    set u_err by check_username with username
+    if u_err is not "" then
+        return "{\"ok\":false,\"error\":\"" plus u_err plus "\"}"
+    !
+    set e_err by check_email with email
+    if e_err is not "" then
+        return "{\"ok\":false,\"error\":\"" plus e_err plus "\"}"
+    !
+    set p_err by check_password with password
+    if p_err is not "" then
+        return "{\"ok\":false,\"error\":\"" plus p_err plus "\"}"
+    !
+
+    set taken by user_exists with username
+    if taken is true then
+        return "{\"ok\":false,\"error\":\"username already taken\"}"
+    !
+
+    set salt by make_salt
+    set digest by hash_password with password and salt
+    set joined by stamp
+
+    save into "users" with username as username, email as email, salt as salt, hash as digest, joined as joined
+
+    return "{\"ok\":true,\"username\":\"" plus username plus "\"}"
+!
+
+describe login as "Authenticates a user and, on success, issues a session token. Returns a JSON result"
+to login taking username, password
+    set user by find_user with username
+    if user is null then
+        return "{\"ok\":false,\"error\":\"no such user\"}"
+    !
+
+    set salt as field "salt" from user
+    set stored as field "hash" from user
+    set ok by verify_password with password and salt and stored
+    if ok is false then
+        return "{\"ok\":false,\"error\":\"wrong password\"}"
+    !
+
+    set token by make_token
+    set issued by stamp
+    save into "sessions" with token as token, username as username, issued as issued
+
+    return "{\"ok\":true,\"token\":\"" plus token plus "\",\"username\":\"" plus username plus "\"}"
+!
+
+describe whoami as "Resolves a session token to its username, or empty when the token is unknown"
+to whoami taking tok
+    set matches as records in "sessions" where token is tok
+    set n as size of matches
+    if n greater than 0 then
+        set s as item 0 of matches
+        return field "username" from s
+    !
+    return ""
+!
+
+describe require_session as "Returns a JSON error when a token is invalid, or empty when it is valid — a guard for protected actions"
+to require_session taking token
+    set who by whoami with token
+    if who is "" then
+        return "{\"ok\":false,\"error\":\"not authenticated\"}"
+    !
+    return ""
+!
+
+describe logout as "Ends a session by deleting its token. Returns a JSON result"
+to logout taking tok
+    delete from "sessions" where token is tok
+    return "{\"ok\":true}"
+!
+
+describe user_count as "Returns the number of registered accounts"
+to user_count
+    return count records in "users"
+!

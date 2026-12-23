@@ -1,0 +1,31 @@
+describe crypto_library as "Password hashing (sha256) and random token minting, done natively"
+
+describe hash_password as "Hashes a password with a salt using sha256, returning a 32-char hex digest"
+to hash_password taking password, salt
+    set digest as sha256 of (salt plus ":" plus password)
+    set short as ""
+    set chars as digest split by ""
+    for i from 0 to 31
+        update short as short plus item i of chars
+    !
+    return short
+!
+
+describe verify_password as "Returns true when a password matches a stored salt+hash pair"
+to verify_password taking password, salt, stored_hash
+    set computed by hash_password with password and salt
+    if computed is stored_hash then
+        return true
+    !
+    return false
+!
+
+describe make_salt as "Generates a short random hex salt"
+to make_salt
+    return random token of 16
+!
+
+describe make_token as "Mints a random session token (32 hex chars)"
+to make_token
+    return random token of 32
+!

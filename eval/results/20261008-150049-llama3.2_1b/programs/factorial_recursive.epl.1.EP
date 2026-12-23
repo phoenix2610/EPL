@@ -1,0 +1,14 @@
+set factorial as function(n)
+    if n at least 0 then
+        return n times factorial with (n minus 1)
+    !
+    else
+        return 1
+!
+
+set result as 1
+for i from 1 to 12 do
+    update result as result plus factorial with i
+end for
+show result
+

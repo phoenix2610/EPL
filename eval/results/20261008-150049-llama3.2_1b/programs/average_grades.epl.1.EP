@@ -1,0 +1,4 @@
+set total as 0
+for each score in [88, 92, 79, 65, 95, 70]
+    update total as total plus score
+show (total divided by size of scores rounded to 2) as average

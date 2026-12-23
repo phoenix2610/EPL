@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        working-directory: build
+        run: make
+
+      - name: Test
+        working-directory: build
+        run: make test
+
+      - name: Fuzz the parser (smoke)
+        working-directory: build
+        run: make fuzz

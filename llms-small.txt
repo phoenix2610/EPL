@@ -1,0 +1,73 @@
+# EPL quick card
+
+EPL programs are plain English sentences, one statement per line.
+Write only EPL. This card is the short version of llms.txt for small models.
+
+Rules:
+1. Blocks (if, loops, activities, attempt) end with `!` on its own line.
+2. Create a variable: `set x as 5`. Change it: `update x as x plus 1`.
+3. Math uses words: `plus`, `minus`, `times`, `divided by`, `modulo`.
+4. Compare with words: `is`, `is not`, `greater than`, `less than`,
+   `at least`, `at most`. Combine with `and`, `or`, `not`.
+5. Print with `show VALUE`. Join text with `plus`: `show "Total: " plus total`.
+6. Functions are activities: `to NAME taking A, B`, then the body, then `!`.
+   Use `return VALUE` inside. Call one on its own line:
+   `set result by NAME with X and Y`.
+7. Lists: `[1, 2, 3]`, `item 0 of L`, `size of L`, `add X to L`,
+   `update item 0 of L as X`, `sorted L`, `reversed L`, `total of L`,
+   `maximum of L`, `L contains X`, `L joined by ", "`,
+   `L where x greater than 2` (any word can name the item).
+8. Text: `T split by ","`, `T split by ""` (characters), `item 0 of T`,
+   `size of T`, `T in uppercase`, `T contains "x"`.
+9. Loops: `for i from 1 to 10`, `for each x in L`, `repeat 3 times`,
+   `while CONDITION`.
+10. Choices: `if C then` … `otherwise if C then` … `otherwise` … `!`.
+11. Errors: `attempt` … `if fails then` … `show error message` … `!`.
+    Raise one with `fail with "reason"`.
+12. Records: `set r as empty record`, `update field "a" of r as 1`,
+    `field "a" from r`, `for each key in r`.
+13. Round a calculation with `rounded to`: `show total divided by 3 rounded to 2`.
+
+Not EPL: `print`, `def`, `=`, `==`, `%`, `len()`, `x[0]`, `{ }`, `else:`, `end`.
+
+```epl
+to is_even taking n
+    return n modulo 2 is 0
+!
+set numbers as [4, 7, 10, 3]
+set evens as numbers where n modulo 2 is 0
+show "evens: " plus (evens joined by ", ")
+for each n in numbers
+    set even by is_even with n
+    if even then
+        show n plus " is even"
+    otherwise
+        show n plus " is odd"
+    !
+!
+set total as 0
+for i from 1 to 5
+    update total as total plus i
+!
+show "sum: " plus total
+set word as "level"
+set back as reversed (word split by "") joined by ""
+if back is word then
+    show word plus " reads the same backwards"
+!
+attempt
+    show 10 divided by 0
+if fails then
+    show "error: " plus error message
+!
+```
+```output
+evens: 4, 10
+4 is even
+7 is odd
+10 is even
+3 is odd
+sum: 15
+level reads the same backwards
+error: Division by zero
+```

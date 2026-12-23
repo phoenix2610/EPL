@@ -1,0 +1,11 @@
+import "lib/text.EP"
+set output as empty record
+
+for each x in [42, 17, 93, 8, 56]
+    set min as empty record
+    set max as empty record
+    for each y in [x, 0, 1, 2, 3]
+        update min by f(x) if x is smaller than min else min
+        update max by f(y) if y is larger than max else max
+    show min
+    show max

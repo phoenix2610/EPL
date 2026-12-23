@@ -1,0 +1,7 @@
+set words as [level, rocket, racecar, noon, python]
+for each word in words
+    if reverse(word) == word then
+        show word:yes
+    else
+        show word:no
+!

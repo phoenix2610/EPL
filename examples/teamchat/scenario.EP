@@ -1,0 +1,50 @@
+import "server.EP"
+
+describe run_scenario as "Drives a realistic multi-user TeamChat session end-to-end through the JSON router"
+
+to call taking request
+    set r by handle_request with request
+    return r
+!
+
+to token_of taking login_json
+    set j as parse json login_json
+    set t as field "token" from j
+    return t
+!
+
+show "═══ TeamChat end-to-end scenario ═══"
+
+set ra by call with "{\"action\":\"register\",\"username\":\"alice\",\"email\":\"alice@team.com\",\"password\":\"wonderland\"}"
+show "register alice: " plus ra
+set rb by call with "{\"action\":\"register\",\"username\":\"bob\",\"email\":\"bob@team.com\",\"password\":\"builder99\"}"
+show "register bob:   " plus rb
+
+set la by call with "{\"action\":\"login\",\"username\":\"alice\",\"password\":\"wonderland\"}"
+set ta by token_of with la
+set lb by call with "{\"action\":\"login\",\"username\":\"bob\",\"password\":\"builder99\"}"
+set tb by token_of with lb
+show "alice + bob logged in"
+
+set cr by call with ("{\"action\":\"create_room\",\"name\":\"Product Team\",\"token\":\"" plus ta plus "\"}")
+show "create room: " plus cr
+set ja by call with ("{\"action\":\"join_room\",\"slug\":\"product-team\",\"token\":\"" plus ta plus "\"}")
+set jb by call with ("{\"action\":\"join_room\",\"slug\":\"product-team\",\"token\":\"" plus tb plus "\"}")
+show "both joined product-team"
+
+set m1 by call with ("{\"action\":\"post_message\",\"slug\":\"product-team\",\"body\":\"Morning! Standup in 5?\",\"token\":\"" plus ta plus "\"}")
+set m2 by call with ("{\"action\":\"post_message\",\"slug\":\"product-team\",\"body\":\"On my way\",\"token\":\"" plus tb plus "\"}")
+set m3 by call with ("{\"action\":\"post_message\",\"slug\":\"product-team\",\"body\":\"Ship v1.10 today \",\"token\":\"" plus ta plus "\"}")
+
+set mx by call with ("{\"action\":\"post_message\",\"slug\":\"general\",\"body\":\"hi\",\"token\":\"" plus tb plus "\"}")
+show "post to unjoined room: " plus mx
+
+set go by call with ("{\"action\":\"go_online\",\"token\":\"" plus ta plus "\"}")
+
+show "─── history of #product-team ───"
+set h by call with "{\"action\":\"history\",\"slug\":\"product-team\"}"
+show h
+
+show "─── rooms list ───"
+set rl by call with "{\"action\":\"list_rooms\"}"
+show rl

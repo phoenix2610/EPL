@@ -1,0 +1,31 @@
+# ═══════════════════════════════════════════════════════════
+# schema.EPDB — TeamChat data layer
+# Declares every table and seeds a first room + system user. Running this
+# file initialises the store (.epdata/*.jsonl) for a fresh deployment.
+# The .EPDB extension marks this as the data-definition file of the stack.
+# ═══════════════════════════════════════════════════════════
+
+describe schema as "TeamChat database schema: users, sessions, rooms, memberships, messages — plus initial seed data"
+
+# ── Tables ──────────────────────────────────────────────────
+describe users_table as "Registered accounts: username, email, salt, password hash, joined timestamp"
+make table "users"
+
+describe sessions_table as "Active login sessions: token, username, issued timestamp"
+make table "sessions"
+
+describe rooms_table as "Chat rooms: slug, name, owner, created timestamp"
+make table "rooms"
+
+describe memberships_table as "Room membership: which user has joined which room, and when"
+make table "memberships"
+
+describe messages_table as "Message history: room slug, author, body, timestamp"
+make table "messages"
+
+# ── Seed ────────────────────────────────────────────────────
+describe seed_general as "Seeds the default #general room owned by the system account"
+make table "rooms"
+save into "rooms" with slug as "general", name as "General", owner as "system", created as "2026-01-01T00:00:00"
+
+show "TeamChat schema initialised."

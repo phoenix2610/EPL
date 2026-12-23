@@ -1,0 +1,54 @@
+set home as empty record
+set park as empty record
+set school as empty record
+set mall as empty record
+set library as empty record
+set route as empty list
+set minRoads as 0
+
+route to home from home is empty
+route to park from home is empty
+route to school from home is empty
+route to mall from home is empty
+route to library from home is empty
+
+for each x in [1, 2, 3]
+    for each y in [4, 5, 6]
+        if x + y <= 10 and (x == 1 or y == 1) and (x == 2 or y == 2)
+            set route by link home to park with x
+            set route by link park to school with y
+            set route by link school to mall with x
+            set route by link mall to library with y
+        if x + y <= 10 and (x == 1 or y == 2) and (x == 3 or y == 3)
+            set route by link home to park with x
+            set route by link park to school with y
+            set route by link school to mall with x
+            set route by link mall to library with y
+        if x + y <= 10 and (x == 2 or y == 1) and (x == 3 or y == 3)
+            set route by link home to park with x
+            set route by link park to school with y
+            set route by link school to mall with x
+            set route by link mall to library with y
+
+set minRoads as min(minRoads, size of route)
+
+for each k in route
+    if k == 1 or k == 2 or k == 3
+        update minRoads as min(minRoads, size of route)
+    else
+        for each i in [4, 5, 6]
+            if i != k and (i == 1 or i == 2) and (i == 3 or i == 3)
+                set route by link home to park with x
+                set route by link park to school with y
+                set route by link school to mall with z
+                set route by link mall to library with w
+            if i != k and (i == 1 or i == 2) and (i == 3 or i == 4)
+                set route by link home to park with x
+                set route by link park to school with y
+                set route by link school to mall with z
+                set route by link mall to library with w
+
+set answer as empty record
+for each k in route
+    if k != 1 and k != 2 and k != 3
+        update answer by add k times 1 to route

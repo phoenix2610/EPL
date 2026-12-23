@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TeamChat</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+  </style>
+</head>
+<body>
+<!-- Custom Cursor -->
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="ring"></div>
+<div class="epl-page">
+  <p><style>.tc-card{max-width:380px;margin:4rem auto;background:#111;border:1px solid #222;border-radius:14px;padding:2.5rem;}</style></p>
+  <p><style>.tc-card h2{margin-top:0;color:#fff;}</style></p>
+  <p><style>.tc-card input{width:100%;box-sizing:border-box;margin:0.5rem 0;padding:0.8rem;background:#0a0a0a;border:1px solid #333;border-radius:8px;color:#fff;}</style></p>
+  <p><style>.tc-card button{width:100%;margin-top:1rem;padding:0.9rem;background:#fff;color:#000;border:none;border-radius:8px;font-weight:600;cursor:pointer;}</style></p>
+  <p><style>.tc-msg{margin-top:1rem;color:#f88;min-height:1.2rem;}</style></p>
+  <p><style>.tc-tab{color:#888;cursor:pointer;padding:0 0.5rem;}</style></p>
+  <h1>TeamChat</h1>
+  <p>Sign in to your workspace, or create an account.</p>
+  <p><div class='tc-card'></p>
+  <p><h2 id='tc-title'>Sign in</h2></p>
+  <p><input id='tc-user' placeholder='username' /></p>
+  <p><input id='tc-email' placeholder='email (sign-up only)' style='display:none' /></p>
+  <p><input id='tc-pass' type='password' placeholder='password' /></p>
+  <p><button onclick='tcSubmit()'>Continue</button></p>
+  <p><div class='tc-msg' id='tc-msg'></div></p>
+  <p><p><span class='tc-tab' onclick='tcMode(0)'>Sign in</span> · <span class='tc-tab' onclick='tcMode(1)'>Sign up</span></p></p>
+  <p></div></p>
+  <p><script>let tcSignup=false;</p>
+  <p>function tcMode(s){tcSignup=!!s;document.getElementById('tc-title').textContent=s?'Create account':'Sign in';document.getElementById('tc-email').style.display=s?'block':'none';}</p>
+  <p>async function tcSubmit(){let u=tc_user.value,e=tc_email.value,p=tc_pass.value;</p>
+  <p>let action=tcSignup?'register':'login';let body={action:action,username:u,password:p};if(tcSignup)body.email=e;</p>
+  <p>let r=await fetch('/api',{method:'POST',body:JSON.stringify(body)}).then(x=>x.json()).catch(()=>({ok:false,error:'offline'}));</p>
+  <p>if(r.ok&&r.token){localStorage.tcToken=r.token;location.href='chat.html';}else{tc_msg.textContent=r.error||'ok';if(action==='register'&&r.ok)tcMode(0);}}</p>
+  <p></script></p>
+</div>
+<script>
+
+</script>
+</body>
+</html>

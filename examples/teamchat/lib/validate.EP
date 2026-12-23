@@ -1,0 +1,83 @@
+import "text.EP"
+
+describe validation_library as "Input validation — usernames, emails, passwords, room names, message bodies. Returns an error string, or empty when valid"
+
+describe check_username as "Validates a username: 3-20 chars, no spaces. Returns error text or empty"
+to check_username taking u
+    set clean_u by clean with u
+    set blank by is_blank with clean_u
+    if blank is true then
+        return "username is required"
+    !
+    set n as length of clean_u
+    if n less than 3 then
+        return "username must be at least 3 characters"
+    !
+    if n greater than 20 then
+        return "username must be at most 20 characters"
+    !
+    if clean_u contains " " then
+        return "username cannot contain spaces"
+    !
+    return ""
+!
+
+describe check_email as "Validates an email address shape (has @ and a dot). Returns error text or empty"
+to check_email taking e
+    set clean_e by clean with e
+    set blank by is_blank with clean_e
+    if blank is true then
+        return "email is required"
+    !
+    if clean_e contains "@" then
+        set dom by last_part with clean_e and "@"
+        if dom contains "." then
+            return ""
+        !
+        return "email domain looks invalid"
+    !
+    return "email must contain @"
+!
+
+describe check_password as "Validates a password: at least 6 characters. Returns error text or empty"
+to check_password taking p
+    set blank by is_blank with p
+    if blank is true then
+        return "password is required"
+    !
+    set n as length of p
+    if n less than 6 then
+        return "password must be at least 6 characters"
+    !
+    return ""
+!
+
+describe check_room_name as "Validates a room name: 2-40 chars. Returns error text or empty"
+to check_room_name taking name
+    set clean_n by clean with name
+    set blank by is_blank with clean_n
+    if blank is true then
+        return "room name is required"
+    !
+    set n as length of clean_n
+    if n less than 2 then
+        return "room name must be at least 2 characters"
+    !
+    if n greater than 40 then
+        return "room name must be at most 40 characters"
+    !
+    return ""
+!
+
+describe check_message as "Validates a message body: non-empty, at most 2000 chars. Returns error text or empty"
+to check_message taking body
+    set blank by is_blank with body
+    if blank is true then
+        return "message cannot be empty"
+    !
+    set n as length of body
+    if n greater than 2000 then
+        return "message is too long (max 2000 characters)"
+    !
+    return ""
+!

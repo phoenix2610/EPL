@@ -1,0 +1,3 @@
+for i from 1 to 10
+    show 7 times i as product
+!

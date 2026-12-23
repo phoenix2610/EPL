@@ -1,0 +1,40 @@
+# ═══════════════════════════════════════════════════════════
+# login.EPF — TeamChat sign-in / sign-up page (frontend)
+# Renders the auth screen. The embedded script talks to the backend router
+# (server.EP over its Unix socket, fronted by any HTTP bridge) using the same
+# JSON action protocol the backend already speaks.
+# ═══════════════════════════════════════════════════════════
+
+describe login_page as "Sign-in and sign-up screen for TeamChat, wired to the JSON auth actions register and login"
+
+make page saved as "login.html" styled as "dark"
+
+    paragraph "<style>.tc-card{max-width:380px;margin:4rem auto;background:#111;border:1px solid #222;border-radius:14px;padding:2.5rem;}</style>"
+    paragraph "<style>.tc-card h2{margin-top:0;color:#fff;}</style>"
+    paragraph "<style>.tc-card input{width:100%;box-sizing:border-box;margin:0.5rem 0;padding:0.8rem;background:#0a0a0a;border:1px solid #333;border-radius:8px;color:#fff;}</style>"
+    paragraph "<style>.tc-card button{width:100%;margin-top:1rem;padding:0.9rem;background:#fff;color:#000;border:none;border-radius:8px;font-weight:600;cursor:pointer;}</style>"
+    paragraph "<style>.tc-msg{margin-top:1rem;color:#f88;min-height:1.2rem;}</style>"
+    paragraph "<style>.tc-tab{color:#888;cursor:pointer;padding:0 0.5rem;}</style>"
+
+    heading "TeamChat"
+    paragraph "Sign in to your workspace, or create an account."
+
+    paragraph "<div class='tc-card'>"
+    paragraph "<h2 id='tc-title'>Sign in</h2>"
+    paragraph "<input id='tc-user' placeholder='username' />"
+    paragraph "<input id='tc-email' placeholder='email (sign-up only)' style='display:none' />"
+    paragraph "<input id='tc-pass' type='password' placeholder='password' />"
+    paragraph "<button onclick='tcSubmit()'>Continue</button>"
+    paragraph "<div class='tc-msg' id='tc-msg'></div>"
+    paragraph "<p><span class='tc-tab' onclick='tcMode(0)'>Sign in</span> · <span class='tc-tab' onclick='tcMode(1)'>Sign up</span></p>"
+    paragraph "</div>"
+
+    paragraph "<script>let tcSignup=false;"
+    paragraph "function tcMode(s){tcSignup=!!s;document.getElementById('tc-title').textContent=s?'Create account':'Sign in';document.getElementById('tc-email').style.display=s?'block':'none';}"
+    paragraph "async function tcSubmit(){let u=tc_user.value,e=tc_email.value,p=tc_pass.value;"
+    paragraph "let action=tcSignup?'register':'login';let body={action:action,username:u,password:p};if(tcSignup)body.email=e;"
+    paragraph "let r=await fetch('/api',{method:'POST',body:JSON.stringify(body)}).then(x=>x.json()).catch(()=>({ok:false,error:'offline'}));"
+    paragraph "if(r.ok&&r.token){localStorage.tcToken=r.token;location.href='chat.html';}else{tc_msg.textContent=r.error||'ok';if(action==='register'&&r.ok)tcMode(0);}}"
+    paragraph "</script>"
+
+!
